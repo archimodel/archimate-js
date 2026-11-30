@@ -1,6 +1,6 @@
 {
   "name": "archimate-js",
-  "version": "0.0.4",
+  "version": "0.0.5",
   "description": "An ArchiMate diagrams modeler builds on diagram-js modeler engine from bpmn.io project",
   "author": {
     "name": "Vincent Boulet"
@@ -13,8 +13,9 @@
     "modeling"
   ],
   "scripts": {
-    "all": "run-s lint test",
-    "lint": "eslint ."
+    "all": "npm run lint && npm test",
+    "lint": "eslint .",
+    "test": "vitest run"
   },
   "repository": {
     "type": "git",
@@ -30,16 +31,6 @@
   "sideEffects": [
     "*.css"
   ],
-  "devDependencies": {
-    "eslint": "^7.32.0",
-    "eslint-plugin-bpmn-io": "^0.12.0",
-    "eslint-plugin-import": "^2.25.2",
-    "file-loader": "^6.2.0",
-    "npm-run-all": "^4.1.5",
-    "puppeteer": "^10.4.0",
-    "raw-loader": "^4.0.2",
-    "webpack": "^5.61.0"
-  },
   "dependencies": {
     "archimate-font": "file:./archimate-font",
     "bpmn-font": "^0.10.0",
@@ -57,5 +48,12 @@
     "moddle-xml": "^9.0.5",
     "object-refs": "^0.3.0",
     "tiny-svg": "^2.2.2"
+  },
+  "devDependencies": {
+    "@vitest/browser-playwright": "^5.1.2",
+    "eslint": "^9.39.5",
+    "eslint-plugin-bpmn-io": "^2.4.0",
+    "playwright": "^1.65.1",
+    "vitest": "^5.1.2"
   }
 }

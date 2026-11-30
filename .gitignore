@@ -3,4 +3,4 @@ dist/
 coverage/
 .idea
 *.iml
-.DS_Store
+.DS_Store.vitest/

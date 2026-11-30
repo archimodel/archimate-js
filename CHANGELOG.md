@@ -4,6 +4,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 0.0.5
+
+* `FIX`: open a view other than the first one (`importXML(xml, viewId)`, `openView(viewId)`)
+* `FIX`: references to undefined variables (Group rendering, shape replace, direct editing, layout, label logs)
+* `FIX`: `saveSVG` exported the layers in the wrong order
+* `CHORE`: tests in headless Chromium (Vitest browser mode) with sample models, ESLint 9, GitHub Actions CI
+* `CHORE`: remove unused development dependencies (webpack, loaders, puppeteer)
+
+Known gap, documented by the tests: the Physical, Motivation, Implementation & Migration and Other elements (except Implementation Event) have no pictogram and cannot be drawn.
+
 ## 0.0.4
 
 * `FEAT`: text properties supported
