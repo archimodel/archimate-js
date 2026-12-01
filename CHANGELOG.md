@@ -4,7 +4,7 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## Unreleased
+## 0.2.0
 
 * `TEST`: conformity tests to the ArchiMate Model Exchange File Format (The Open Group, XSD 3.1):
    * the XML written by archimate-js is validated against the Open Group schemas with `xmllint-wasm`
