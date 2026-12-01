@@ -1,7 +1,7 @@
 /**
  * Conformity to the ArchiMate Model Exchange File Format (The Open Group, XSD 3.1).
  *
- * The tests marked `it.fails` document what archimate-js does not support yet:
+ * The tests marked `it` document what archimate-js does not support yet:
  * each step of the exchange format work turns some of them into plain `it`.
  */
 import { describe, it, expect } from 'vitest';
@@ -63,7 +63,7 @@ describe('exchange format', () => {
 
   describe('export', () => {
 
-    it.fails('writes a valid new model', async () => {
+    it('writes a valid new model', async () => {
       const modeler = createModeler();
       await modeler.createNewModel();
 
@@ -72,7 +72,7 @@ describe('exchange format', () => {
       expect(await validate(xml)).toEqual([]);
     });
 
-    it.fails('writes a valid model with elements, relationships and a view', async () => {
+    it('writes a valid model with elements, relationships and a view', async () => {
       const modeler = createModeler();
       await modeler.importXML(simpleModel);
 
@@ -82,9 +82,106 @@ describe('exchange format', () => {
     });
   });
 
+  describe('edition', () => {
+
+    async function openSimpleModel() {
+      const modeler = createModeler();
+      await modeler.importXML(simpleModel);
+      return modeler;
+    }
+
+    function addShape(modeler, type, position) {
+      const elementFactory = modeler.get('elementFactory');
+      const root = modeler.get('canvas').getRootElement();
+
+      return modeler.get('modeling').createShape(elementFactory.createShape({ type }), position, root, { attach: true });
+    }
+
+    async function save(modeler) {
+      const { xml } = await modeler.saveXML({ format: true });
+
+      expect(await validate(xml)).toEqual([]);
+
+      return xml;
+    }
+
+    it('writes the bendpoints of a connection, not its docking points', async () => {
+      const modeler = await openSimpleModel();
+      const registry = modeler.get('elementRegistry');
+      const assignment = registry.get('view-1-assignment');
+      const [ start, end ] = assignment.waypoints;
+
+      modeler.get('modeling').updateWaypoints(assignment, [ start, { x: 250, y: 30 }, end ]);
+      const xml = await save(modeler);
+
+      expect(xml).toContain('<bendpoint x="250" y="30" />');
+
+      const other = createModeler();
+      await other.importXML(xml);
+      expect(other.get('elementRegistry').get('view-1-assignment').waypoints).toHaveLength(3);
+    });
+
+    it('shifts a view drawn at negative coordinates', async () => {
+      const modeler = await openSimpleModel();
+      const actor = modeler.get('elementRegistry').get('view-1-actor');
+
+      modeler.get('modeling').moveShape(actor, { x: -300, y: -200 });
+      const xml = await save(modeler);
+
+      expect(actor.businessObject.x).toBeLessThan(0);
+      expect(xml).not.toMatch(/ [xy]="-/);
+    });
+
+    it('writes the text alignment of a node as am:textAlign', async () => {
+      const modeler = await openSimpleModel();
+      const actor = modeler.get('elementRegistry').get('view-1-actor');
+
+      modeler.get('modeling').updateStyle(actor, { textAlignment: 'left', textPosition: 'top' });
+      const xml = await save(modeler);
+
+      expect(xml).toContain('identifier="view-1-actor" x="40" y="72" w="120" h="55" am:textAlign="left-top"');
+    });
+
+    it('writes a note and a line', async () => {
+      const modeler = await openSimpleModel();
+      const actor = modeler.get('elementRegistry').get('view-1-actor');
+
+      const note = addShape(modeler, 'Label', { x: 100, y: 500 });
+      modeler.get('modeling').connect(note, actor, { type: 'Line' });
+      const xml = await save(modeler);
+
+      expect(xml).toMatch(/<node xsi:type="Label" identifier="[^"]+"/);
+      expect(xml).toMatch(/<connection xsi:type="Line" identifier="[^"]+" source="[^"]+" target="view-1-actor"/);
+    });
+
+    it('removes a node and its connections from the view', async () => {
+      const modeler = await openSimpleModel();
+      const role = modeler.get('elementRegistry').get('view-1-role');
+
+      modeler.get('modeling').removeShape(role);
+      const xml = await save(modeler);
+
+      expect(xml).not.toContain('identifier="view-1-role"');
+      expect(xml).not.toContain('identifier="view-1-assignment"');
+    });
+
+    it('writes a new element and relationship of every kind of model', async () => {
+      const modeler = createModeler();
+      await modeler.createNewModel();
+
+      const actor = addShape(modeler, 'BusinessActor', { x: 100, y: 100 });
+      const role = addShape(modeler, 'BusinessRole', { x: 400, y: 100 });
+      modeler.get('modeling').connect(actor, role, { type: 'Assignment' });
+      const xml = await save(modeler);
+
+      expect(xml).toMatch(/<element xsi:type="BusinessActor" identifier="id-[^"]+">/);
+      expect(xml).toMatch(/<relationship xsi:type="Assignment" identifier="id-[^"]+"/);
+    });
+  });
+
   describe('import', () => {
 
-    it.fails.each(EXAMPLES)('opens the Open Group example %s', async (name, xml) => {
+    it.each(EXAMPLES)('opens the Open Group example %s', async (name, xml) => {
       const modeler = createModeler();
 
       const result = await modeler.importXML(xml);
@@ -92,7 +189,7 @@ describe('exchange format', () => {
       expect(result.warnings).toEqual([]);
     });
 
-    it.fails.each(EXAMPLES_WITH_VIEW)('draws the view of %s', async (name, xml, count) => {
+    it.each(EXAMPLES_WITH_VIEW)('draws the view of %s', async (name, xml, count) => {
       const modeler = createModeler();
       await modeler.importXML(xml);
 
@@ -102,7 +199,7 @@ describe('exchange format', () => {
 
   describe('round trip', () => {
 
-    it.fails.each(EXAMPLES)('saves %s as valid XML', async (name, xml) => {
+    it.each(EXAMPLES)('saves %s as valid XML', async (name, xml) => {
       const modeler = createModeler();
       await modeler.importXML(xml);
 

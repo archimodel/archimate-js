@@ -7,7 +7,7 @@ ArchiMate® is a registered trademark of [The Open Group](https://www.opengroup.
 ## Features
 
 * Create/modify ArchiMate® models and views
-* Import/export ArchiMate® model in XML format
+* Import/export ArchiMate® 3.2 models in the [ArchiMate Model Exchange File Format](https://www.opengroup.org/xsd/archimate/) of The Open Group (validated against its XSD 3.1 schemas, see `resources/xsd`)
 
 ## Development
 

@@ -1,27 +1,118 @@
-{ "name": "archimate3_model",
+{
+  "name": "ArchiMate Model Exchange File Format",
   "uri": "http://www.opengroup.org/xsd/archimate/3.0/",
   "prefix": "archimate",
   "xml": {
     "tagAlias": "lowerCase"
   },
-  "types":[
-    { "name": "Concept",
+  "types": [
+    {
+      "name": "IdObject",
       "isAbstract": true,
-      "superClass": ["BaseObject"],
       "properties": [
         {
-          "name": "xsi:type",
+          "name": "identifier",
           "isAttr": true,
-          "type": "String"
+          "type": "String",
+          "isId": true
         }
       ]
     },
-    { "name": "BaseElement",
-      "superClass": ["Concept"]
+    {
+      "name": "Model",
+      "superClass": [
+        "archimate:IdObject"
+      ],
+      "properties": [
+        {
+          "name": "version",
+          "isAttr": true,
+          "type": "String"
+        },
+        {
+          "name": "name",
+          "type": "String"
+        },
+        {
+          "name": "documentation",
+          "type": "String"
+        },
+        {
+          "name": "properties",
+          "type": "archimate:Properties",
+          "xml": {
+            "serialize": "property"
+          }
+        },
+        {
+          "name": "metadata",
+          "type": "archimate:Metadata",
+          "xml": {
+            "serialize": "property"
+          }
+        },
+        {
+          "name": "elements",
+          "type": "archimate:Elements",
+          "xml": {
+            "serialize": "property"
+          }
+        },
+        {
+          "name": "relationships",
+          "type": "archimate:Relationships",
+          "xml": {
+            "serialize": "property"
+          }
+        },
+        {
+          "name": "organizations",
+          "type": "archimate:Organizations",
+          "isMany": true,
+          "xml": {
+            "serialize": "property"
+          }
+        },
+        {
+          "name": "propertyDefinitions",
+          "type": "archimate:PropertyDefinitions",
+          "xml": {
+            "serialize": "property"
+          }
+        },
+        {
+          "name": "views",
+          "type": "archimate:Views",
+          "xml": {
+            "serialize": "property"
+          }
+        }
+      ]
     },
-    { "name": "BaseObject",
+    {
+      "name": "Metadata",
+      "properties": [
+        {
+          "name": "schema",
+          "type": "String"
+        },
+        {
+          "name": "schemaversion",
+          "type": "String"
+        },
+        {
+          "name": "any",
+          "type": "Element",
+          "isMany": true
+        }
+      ]
+    },
+    {
+      "name": "Concept",
       "isAbstract": true,
-      "superClass": ["IdObject"],
+      "superClass": [
+        "archimate:IdObject"
+      ],
       "properties": [
         {
           "name": "name",
@@ -32,115 +123,568 @@
           "type": "String"
         },
         {
-          "name": "propertiesNode",
-          "type": "Properties"
+          "name": "properties",
+          "type": "archimate:Properties",
+          "xml": {
+            "serialize": "property"
+          }
         }
       ]
     },
-    { "name": "Relationship",
-      "superClass": ["Concept"],
+    {
+      "name": "Elements",
+      "properties": [
+        {
+          "name": "element",
+          "type": "archimate:ElementType",
+          "isMany": true,
+          "xml": {
+            "serialize": "xsi:type"
+          }
+        }
+      ]
+    },
+    {
+      "name": "ElementType",
+      "isAbstract": true,
+      "superClass": [
+        "archimate:Concept"
+      ]
+    },
+    {
+      "name": "RealElementType",
+      "isAbstract": true,
+      "superClass": [
+        "archimate:ElementType"
+      ]
+    },
+    {
+      "name": "CompositeType",
+      "isAbstract": true,
+      "superClass": [
+        "archimate:ElementType"
+      ]
+    },
+    {
+      "name": "RelationshipConnectorType",
+      "isAbstract": true,
+      "superClass": [
+        "archimate:ElementType"
+      ]
+    },
+    {
+      "name": "BusinessActor",
+      "superClass": [
+        "archimate:RealElementType"
+      ]
+    },
+    {
+      "name": "BusinessRole",
+      "superClass": [
+        "archimate:RealElementType"
+      ]
+    },
+    {
+      "name": "BusinessCollaboration",
+      "superClass": [
+        "archimate:RealElementType"
+      ]
+    },
+    {
+      "name": "BusinessInterface",
+      "superClass": [
+        "archimate:RealElementType"
+      ]
+    },
+    {
+      "name": "BusinessProcess",
+      "superClass": [
+        "archimate:RealElementType"
+      ]
+    },
+    {
+      "name": "BusinessFunction",
+      "superClass": [
+        "archimate:RealElementType"
+      ]
+    },
+    {
+      "name": "BusinessInteraction",
+      "superClass": [
+        "archimate:RealElementType"
+      ]
+    },
+    {
+      "name": "BusinessEvent",
+      "superClass": [
+        "archimate:RealElementType"
+      ]
+    },
+    {
+      "name": "BusinessService",
+      "superClass": [
+        "archimate:RealElementType"
+      ]
+    },
+    {
+      "name": "BusinessObject",
+      "superClass": [
+        "archimate:RealElementType"
+      ]
+    },
+    {
+      "name": "Contract",
+      "superClass": [
+        "archimate:RealElementType"
+      ]
+    },
+    {
+      "name": "Representation",
+      "superClass": [
+        "archimate:RealElementType"
+      ]
+    },
+    {
+      "name": "Product",
+      "superClass": [
+        "archimate:RealElementType"
+      ]
+    },
+    {
+      "name": "ApplicationComponent",
+      "superClass": [
+        "archimate:RealElementType"
+      ]
+    },
+    {
+      "name": "ApplicationCollaboration",
+      "superClass": [
+        "archimate:RealElementType"
+      ]
+    },
+    {
+      "name": "ApplicationInterface",
+      "superClass": [
+        "archimate:RealElementType"
+      ]
+    },
+    {
+      "name": "ApplicationFunction",
+      "superClass": [
+        "archimate:RealElementType"
+      ]
+    },
+    {
+      "name": "ApplicationInteraction",
+      "superClass": [
+        "archimate:RealElementType"
+      ]
+    },
+    {
+      "name": "ApplicationProcess",
+      "superClass": [
+        "archimate:RealElementType"
+      ]
+    },
+    {
+      "name": "ApplicationEvent",
+      "superClass": [
+        "archimate:RealElementType"
+      ]
+    },
+    {
+      "name": "ApplicationService",
+      "superClass": [
+        "archimate:RealElementType"
+      ]
+    },
+    {
+      "name": "DataObject",
+      "superClass": [
+        "archimate:RealElementType"
+      ]
+    },
+    {
+      "name": "Node",
+      "superClass": [
+        "archimate:RealElementType"
+      ]
+    },
+    {
+      "name": "Device",
+      "superClass": [
+        "archimate:RealElementType"
+      ]
+    },
+    {
+      "name": "SystemSoftware",
+      "superClass": [
+        "archimate:RealElementType"
+      ]
+    },
+    {
+      "name": "TechnologyCollaboration",
+      "superClass": [
+        "archimate:RealElementType"
+      ]
+    },
+    {
+      "name": "TechnologyInterface",
+      "superClass": [
+        "archimate:RealElementType"
+      ]
+    },
+    {
+      "name": "Path",
+      "superClass": [
+        "archimate:RealElementType"
+      ]
+    },
+    {
+      "name": "CommunicationNetwork",
+      "superClass": [
+        "archimate:RealElementType"
+      ]
+    },
+    {
+      "name": "TechnologyFunction",
+      "superClass": [
+        "archimate:RealElementType"
+      ]
+    },
+    {
+      "name": "TechnologyProcess",
+      "superClass": [
+        "archimate:RealElementType"
+      ]
+    },
+    {
+      "name": "TechnologyInteraction",
+      "superClass": [
+        "archimate:RealElementType"
+      ]
+    },
+    {
+      "name": "TechnologyEvent",
+      "superClass": [
+        "archimate:RealElementType"
+      ]
+    },
+    {
+      "name": "TechnologyService",
+      "superClass": [
+        "archimate:RealElementType"
+      ]
+    },
+    {
+      "name": "Artifact",
+      "superClass": [
+        "archimate:RealElementType"
+      ]
+    },
+    {
+      "name": "Equipment",
+      "superClass": [
+        "archimate:RealElementType"
+      ]
+    },
+    {
+      "name": "Facility",
+      "superClass": [
+        "archimate:RealElementType"
+      ]
+    },
+    {
+      "name": "DistributionNetwork",
+      "superClass": [
+        "archimate:RealElementType"
+      ]
+    },
+    {
+      "name": "Material",
+      "superClass": [
+        "archimate:RealElementType"
+      ]
+    },
+    {
+      "name": "Stakeholder",
+      "superClass": [
+        "archimate:RealElementType"
+      ]
+    },
+    {
+      "name": "Driver",
+      "superClass": [
+        "archimate:RealElementType"
+      ]
+    },
+    {
+      "name": "Assessment",
+      "superClass": [
+        "archimate:RealElementType"
+      ]
+    },
+    {
+      "name": "Goal",
+      "superClass": [
+        "archimate:RealElementType"
+      ]
+    },
+    {
+      "name": "Outcome",
+      "superClass": [
+        "archimate:RealElementType"
+      ]
+    },
+    {
+      "name": "Principle",
+      "superClass": [
+        "archimate:RealElementType"
+      ]
+    },
+    {
+      "name": "Requirement",
+      "superClass": [
+        "archimate:RealElementType"
+      ]
+    },
+    {
+      "name": "Constraint",
+      "superClass": [
+        "archimate:RealElementType"
+      ]
+    },
+    {
+      "name": "Meaning",
+      "superClass": [
+        "archimate:RealElementType"
+      ]
+    },
+    {
+      "name": "Value",
+      "superClass": [
+        "archimate:RealElementType"
+      ]
+    },
+    {
+      "name": "Resource",
+      "superClass": [
+        "archimate:RealElementType"
+      ]
+    },
+    {
+      "name": "Capability",
+      "superClass": [
+        "archimate:RealElementType"
+      ]
+    },
+    {
+      "name": "CourseOfAction",
+      "superClass": [
+        "archimate:RealElementType"
+      ]
+    },
+    {
+      "name": "ValueStream",
+      "superClass": [
+        "archimate:RealElementType"
+      ]
+    },
+    {
+      "name": "WorkPackage",
+      "superClass": [
+        "archimate:RealElementType"
+      ]
+    },
+    {
+      "name": "Deliverable",
+      "superClass": [
+        "archimate:RealElementType"
+      ]
+    },
+    {
+      "name": "ImplementationEvent",
+      "superClass": [
+        "archimate:RealElementType"
+      ]
+    },
+    {
+      "name": "Plateau",
+      "superClass": [
+        "archimate:RealElementType"
+      ]
+    },
+    {
+      "name": "Gap",
+      "superClass": [
+        "archimate:RealElementType"
+      ]
+    },
+    {
+      "name": "Grouping",
+      "superClass": [
+        "archimate:CompositeType"
+      ]
+    },
+    {
+      "name": "Location",
+      "superClass": [
+        "archimate:CompositeType"
+      ]
+    },
+    {
+      "name": "AndJunction",
+      "superClass": [
+        "archimate:RelationshipConnectorType"
+      ]
+    },
+    {
+      "name": "OrJunction",
+      "superClass": [
+        "archimate:RelationshipConnectorType"
+      ]
+    },
+    {
+      "name": "Relationships",
+      "properties": [
+        {
+          "name": "relationship",
+          "type": "archimate:RelationshipType",
+          "isMany": true,
+          "xml": {
+            "serialize": "xsi:type"
+          }
+        }
+      ]
+    },
+    {
+      "name": "RelationshipType",
+      "isAbstract": true,
+      "superClass": [
+        "archimate:Concept"
+      ],
       "properties": [
         {
           "name": "source",
-          "isReference": true,
-          "type": "BaseElement",
-          "isAttr": true
+          "isAttr": true,
+          "type": "archimate:Concept",
+          "isReference": true
         },
         {
           "name": "target",
-          "isReference": true,
-          "type": "BaseElement",
-          "isAttr": true
-        },
-        {
-          "name": "isDirected",
-          "type": "Boolean",
-          "isAttr": true
-        },
-        {
-          "name": "modifier",
-          "type": "String",
-          "isAttr": true
-        },
+          "isAttr": true,
+          "type": "archimate:Concept",
+          "isReference": true
+        }
+      ]
+    },
+    {
+      "name": "Composition",
+      "superClass": [
+        "archimate:RelationshipType"
+      ]
+    },
+    {
+      "name": "Aggregation",
+      "superClass": [
+        "archimate:RelationshipType"
+      ]
+    },
+    {
+      "name": "Assignment",
+      "superClass": [
+        "archimate:RelationshipType"
+      ]
+    },
+    {
+      "name": "Realization",
+      "superClass": [
+        "archimate:RelationshipType"
+      ]
+    },
+    {
+      "name": "Serving",
+      "superClass": [
+        "archimate:RelationshipType"
+      ]
+    },
+    {
+      "name": "Access",
+      "superClass": [
+        "archimate:RelationshipType"
+      ],
+      "properties": [
         {
           "name": "accessType",
-          "type": "String",
-          "isAttr": true
-        }
-      ]
-    },
-    { "name": "Elements",
-      "properties": [
-        {
-          "name": "baseElements",
-          "isMany": true,
-          "type": "BaseElement"
-        }
-      ]
-    },
-    { "name": "Relationships",
-    "properties": [
-      {
-        "name": "relationships",
-        "isMany": true,
-        "type": "Relationship"
-      }
-    ]
-  },
-    { "name": "Model",
-      "superClass": ["BaseObject"],
-      "properties": [
-        {
-          "name": "elementsNode",
-          "type": "Elements"
-        },
-        {
-          "name": "views",
-          "type": "Views"
-        },
-        {
-          "name": "relationshipsNode",
-          "type": "Relationships"
-        },
-        {
-          "name": "propertyDefinitionsNode",
-          "type": "PropertyDefinitions"
-        },
-        {
-          "name": "organizationsNode",
-          "type": "Organizations"
-        }
-      ]
-    },
-    { "name": "PropertyDefinitions",
-      "properties": [
-        {
-          "name": "propertyDefinitions",
-          "isMany": true,
-          "type": "PropertyDefinition"
-        }
-      ]
-    },
-    { "name": "PropertyDefinition",
-      "superClass": ["IdObject"],
-      "properties": [
-        {
-          "name": "type",
           "isAttr": true,
           "type": "String"
-        },
+        }
+      ]
+    },
+    {
+      "name": "Influence",
+      "superClass": [
+        "archimate:RelationshipType"
+      ],
+      "properties": [
         {
-          "name": "name",
+          "name": "modifier",
+          "isAttr": true,
           "type": "String"
         }
       ]
     },
-    { "name": "Property",
-      "properties":[
+    {
+      "name": "Triggering",
+      "superClass": [
+        "archimate:RelationshipType"
+      ]
+    },
+    {
+      "name": "Flow",
+      "superClass": [
+        "archimate:RelationshipType"
+      ]
+    },
+    {
+      "name": "Specialization",
+      "superClass": [
+        "archimate:RelationshipType"
+      ]
+    },
+    {
+      "name": "Association",
+      "superClass": [
+        "archimate:RelationshipType"
+      ],
+      "properties": [
+        {
+          "name": "isDirected",
+          "isAttr": true,
+          "type": "Boolean"
+        }
+      ]
+    },
+    {
+      "name": "Properties",
+      "properties": [
+        {
+          "name": "property",
+          "type": "archimate:Property",
+          "isMany": true,
+          "xml": {
+            "serialize": "property"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Property",
+      "properties": [
         {
           "name": "propertyDefinitionRef",
-          "type": "PropertyDefinition",
           "isAttr": true,
+          "type": "archimate:PropertyDefinition",
           "isReference": true
         },
         {
@@ -149,265 +693,422 @@
         }
       ]
     },
-    { "name": "Properties",
+    {
+      "name": "PropertyDefinitions",
       "properties": [
         {
-          "name": "properties",
-          "type": "Property",
-          "isMany": true
+          "name": "propertyDefinition",
+          "type": "archimate:PropertyDefinition",
+          "isMany": true,
+          "xml": {
+            "serialize": "property"
+          }
         }
       ]
     },
-    { "name": "Views",
+    {
+      "name": "PropertyDefinition",
+      "superClass": [
+        "archimate:IdObject"
+      ],
       "properties": [
         {
-          "name": "diagrams",
-          "type": "Diagrams"
-        }
-      ]
-    },
-    { "name": "Diagrams",
-      "properties": [
-        {
-          "name": "viewsList",
-          "type": "View",
-          "isMany": true
-        }
-      ]
-    },
-    { "name": "IdObject",
-      "isAbstract": true,
-      "properties": [
-        {
-          "name": "id",
-          "isAttr": true,
-          "isId": true,
-          "type": "String"
-        }
-      ]
-    },
-    { "name": "View",
-      "superClass": ["BaseObject"],
-      "properties": [
-        {
-          "name": "viewElements",
-          "type": "ViewElement",
-          "isMany": true
-        }
-      ]
-    },
-    { "name": "ViewElement",
-      "isAbstract": true,
-      "superClass": ["IdObject"],
-      "properties": [
-        {
-          "name": "xsi:type",
-          "isAttr": true,
+          "name": "name",
           "type": "String"
         },
         {
-          "name": "style",
-          "type": "Style"
+          "name": "documentation",
+          "type": "String"
+        },
+        {
+          "name": "type",
+          "isAttr": true,
+          "type": "String"
+        }
+      ]
+    },
+    {
+      "name": "Organizations",
+      "properties": [
+        {
+          "name": "item",
+          "type": "archimate:Item",
+          "isMany": true,
+          "xml": {
+            "serialize": "property"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Item",
+      "properties": [
+        {
+          "name": "identifier",
+          "isAttr": true,
+          "type": "String",
+          "isId": true
+        },
+        {
+          "name": "identifierRef",
+          "isAttr": true,
+          "type": "archimate:IdObject",
+          "isReference": true
         },
         {
           "name": "label",
           "type": "String"
+        },
+        {
+          "name": "documentation",
+          "type": "String"
+        },
+        {
+          "name": "item",
+          "type": "archimate:Item",
+          "isMany": true,
+          "xml": {
+            "serialize": "property"
+          }
         }
       ]
     },
-    { "name": "Node",
-      "superClass": ["ViewElement"],
+    {
+      "name": "Views",
       "properties": [
         {
-          "name": "nodes",
-          "type": "Node",
-          "isMany": true
-        }, 
-        {
-          "name": "elementRef",
-          "isAttr": true,
-          "isReference": true,
-          "type": "BaseElement"
-        },
-        {
-          "name": "x",
-          "type": "Real",
-          "default": "0",
-          "isAttr": true
-        },
-        {
-          "name": "y",
-          "type": "Real",
-          "default": "0",
-          "isAttr": true
-        },
-        {
-          "name": "w",
-          "type": "Real",
-          "isAttr": true
-        },
-        {
-          "name": "h",
-          "type": "Real",
-          "isAttr": true
+          "name": "diagrams",
+          "type": "archimate:Diagrams",
+          "xml": {
+            "serialize": "property"
+          }
         }
       ]
     },
-    { "name": "Connection",
-      "superClass": ["ViewElement"],
-      "properties": [     
-        {
-          "name": "relationshipRef",
-          "isAttr": true,
-          "isReference": true,
-          "type": "Relationship"
-        },
-        {
-          "name": "source",
-          "type": "Node",
-          "isReference": true,
-          "isAttr": true
-        },
-        {
-          "name": "target",
-          "type": "Node",
-          "isReference": true,
-          "isAttr": true
-        },
-        {
-          "name": "waypointsNode",
-          "type": "Waypoints"
-        }
-      ]
-    },
-    { "name": "Style",
+    {
+      "name": "Diagrams",
       "properties": [
         {
-          "name": "lineWidth",
-          "type": "Integer",
-          "isAttr": true
-        },
-        {
-          "name": "textAlign",
-          "type": "String",
-          "isAttr": true
-        },
-        {
-          "name": "font",
-          "type": "Font"
-        },
-        {
-          "name": "fillColor",
-          "type": "FillColor" 
-        },
-        {
-          "name": "lineColor",
-          "type": "LineColor"
+          "name": "view",
+          "type": "archimate:ViewType",
+          "isMany": true,
+          "xml": {
+            "serialize": "xsi:type"
+          }
         }
       ]
     },
-    { "name": "Font",
+    {
+      "name": "ViewType",
+      "isAbstract": true,
+      "superClass": [
+        "archimate:IdObject"
+      ],
       "properties": [
         {
           "name": "name",
-          "type": "String",
-          "isAttr": true
+          "type": "String"
         },
         {
-          "name": "size",
-          "type": "Integer",
-          "isAttr": true
-        },   
+          "name": "documentation",
+          "type": "String"
+        },
+        {
+          "name": "properties",
+          "type": "archimate:Properties",
+          "xml": {
+            "serialize": "property"
+          }
+        },
+        {
+          "name": "viewpoint",
+          "isAttr": true,
+          "type": "String"
+        }
+      ]
+    },
+    {
+      "name": "Diagram",
+      "superClass": [
+        "archimate:ViewType"
+      ],
+      "properties": [
+        {
+          "name": "node",
+          "type": "archimate:ViewNodeType",
+          "isMany": true,
+          "xml": {
+            "serialize": "xsi:type"
+          }
+        },
+        {
+          "name": "connection",
+          "type": "archimate:ConnectionType",
+          "isMany": true,
+          "xml": {
+            "serialize": "xsi:type"
+          }
+        }
+      ]
+    },
+    {
+      "name": "ViewConceptType",
+      "isAbstract": true,
+      "superClass": [
+        "archimate:IdObject"
+      ],
+      "properties": [
+        {
+          "name": "label",
+          "type": "String"
+        },
+        {
+          "name": "documentation",
+          "type": "String"
+        },
         {
           "name": "style",
-          "type": "String",
-          "isAttr": true
-        },
-        {
-          "name": "color",
-          "type": "Color"
+          "type": "archimate:Style",
+          "xml": {
+            "serialize": "property"
+          }
         }
       ]
     },
-    { "name": "Color",
-      "properties": [
-        {
-          "name": "r",
-          "type": "Integer",
-          "isAttr": true
-        },
-        {
-          "name": "g",
-          "type": "Integer",
-          "isAttr": true
-        },   
-        {
-          "name": "b",
-          "type": "Integer",
-          "isAttr": true
-        }
-      ]
-    },
-    { "name": "FillColor",
-      "superClass": ["Color"],
-      "properties": [
-        {
-          "name": "a",
-          "type": "Integer",
-          "isAttr": true
-        }
-      ]
-    },
-    { "name": "LineColor",
-      "superClass": ["Color"],
-      "properties": [
-        {
-          "name": "a",
-          "type": "Integer",
-          "isAttr": true
-        }
-      ]
-    },
-    { "name": "Waypoints",
-      "properties": [
-        {
-          "name": "waypoints",
-          "isMany": true,
-          "type": "Waypoint"
-        }
-      ]
-    },
-    { "name": "Waypoint",
-      "superClass": ["Point"],
-      "properties": [
-        {
-          "name": "original",
-          "type": "Point"
-        }
-      ]
-    },
-    { "name": "Point",
+    {
+      "name": "ViewNodeType",
+      "isAbstract": true,
+      "superClass": [
+        "archimate:ViewConceptType"
+      ],
       "properties": [
         {
           "name": "x",
-          "type": "Integer",
-          "isAttr": true
+          "isAttr": true,
+          "type": "Integer"
         },
         {
           "name": "y",
-          "type": "Integer",
-          "isAttr": true
+          "isAttr": true,
+          "type": "Integer"
+        },
+        {
+          "name": "w",
+          "isAttr": true,
+          "type": "Integer"
+        },
+        {
+          "name": "h",
+          "isAttr": true,
+          "type": "Integer"
         }
       ]
     },
-    { "name": "Group",
-      "superClass": ["BaseElement"]
-    },
-    { "name": "Image",
-      "superClass": ["BaseElement"],
+    {
+      "name": "Container",
+      "superClass": [
+        "archimate:ViewNodeType"
+      ],
       "properties": [
         {
+          "name": "node",
+          "type": "archimate:ViewNodeType",
+          "isMany": true,
+          "xml": {
+            "serialize": "xsi:type"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Element",
+      "superClass": [
+        "archimate:Container"
+      ],
+      "properties": [
+        {
+          "name": "elementRef",
+          "isAttr": true,
+          "type": "archimate:ElementType",
+          "isReference": true
+        }
+      ]
+    },
+    {
+      "name": "Label",
+      "superClass": [
+        "archimate:ViewNodeType"
+      ],
+      "properties": [
+        {
+          "name": "conceptRef",
+          "isAttr": true,
+          "type": "archimate:Concept",
+          "isReference": true
+        },
+        {
+          "name": "xpathPart",
+          "isAttr": true,
+          "type": "String"
+        }
+      ]
+    },
+    {
+      "name": "ConnectionType",
+      "isAbstract": true,
+      "superClass": [
+        "archimate:ViewConceptType"
+      ],
+      "properties": [
+        {
+          "name": "sourceAttachment",
+          "type": "archimate:LocationType",
+          "xml": {
+            "serialize": "property"
+          }
+        },
+        {
+          "name": "bendpoint",
+          "type": "archimate:LocationType",
+          "isMany": true,
+          "xml": {
+            "serialize": "property"
+          }
+        },
+        {
+          "name": "targetAttachment",
+          "type": "archimate:LocationType",
+          "xml": {
+            "serialize": "property"
+          }
+        },
+        {
           "name": "source",
+          "isAttr": true,
+          "type": "archimate:ViewConceptType",
+          "isReference": true
+        },
+        {
+          "name": "target",
+          "isAttr": true,
+          "type": "archimate:ViewConceptType",
+          "isReference": true
+        }
+      ]
+    },
+    {
+      "name": "Relationship",
+      "superClass": [
+        "archimate:ConnectionType"
+      ],
+      "properties": [
+        {
+          "name": "relationshipRef",
+          "isAttr": true,
+          "type": "archimate:RelationshipType",
+          "isReference": true
+        }
+      ]
+    },
+    {
+      "name": "Line",
+      "superClass": [
+        "archimate:ConnectionType"
+      ]
+    },
+    {
+      "name": "LocationType",
+      "properties": [
+        {
+          "name": "x",
+          "isAttr": true,
+          "type": "Integer"
+        },
+        {
+          "name": "y",
+          "isAttr": true,
+          "type": "Integer"
+        }
+      ]
+    },
+    {
+      "name": "Style",
+      "properties": [
+        {
+          "name": "lineColor",
+          "type": "archimate:RGBColor",
+          "xml": {
+            "serialize": "property"
+          }
+        },
+        {
+          "name": "fillColor",
+          "type": "archimate:RGBColor",
+          "xml": {
+            "serialize": "property"
+          }
+        },
+        {
+          "name": "font",
+          "type": "archimate:Font",
+          "xml": {
+            "serialize": "property"
+          }
+        },
+        {
+          "name": "lineWidth",
+          "isAttr": true,
+          "type": "Integer"
+        }
+      ]
+    },
+    {
+      "name": "RGBColor",
+      "properties": [
+        {
+          "name": "r",
+          "isAttr": true,
+          "type": "Integer"
+        },
+        {
+          "name": "g",
+          "isAttr": true,
+          "type": "Integer"
+        },
+        {
+          "name": "b",
+          "isAttr": true,
+          "type": "Integer"
+        },
+        {
+          "name": "a",
+          "isAttr": true,
+          "type": "Integer"
+        }
+      ]
+    },
+    {
+      "name": "Font",
+      "properties": [
+        {
+          "name": "color",
+          "type": "archimate:RGBColor",
+          "xml": {
+            "serialize": "property"
+          }
+        },
+        {
+          "name": "name",
+          "isAttr": true,
+          "type": "String"
+        },
+        {
+          "name": "size",
+          "isAttr": true,
+          "type": "Real"
+        },
+        {
+          "name": "style",
           "isAttr": true,
           "type": "String"
         }
@@ -415,4 +1116,3 @@
     }
   ]
 }
-      
