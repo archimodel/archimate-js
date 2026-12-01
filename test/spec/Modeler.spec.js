@@ -3,27 +3,21 @@ import { describe, it, expect } from 'vitest';
 import Modeler from '../../lib/Modeler';
 import {
   STRATEGY_ELEMENT_MAP, BUSINESS_ELEMENT_MAP, APPLICATION_ELEMENT_MAP, TECHNOLOGY_ELEMENT_MAP,
-  PHYSICAL_ELEMENT_MAP, MOTIVATION_ELEMENT_MAP, IMP_MIG_ELEMENT_MAP, OTHER_ELEMENT_MAP
+  PHYSICAL_ELEMENT_MAP, MOTIVATION_ELEMENT_MAP, IMP_MIG_ELEMENT_MAP, OTHER_ELEMENT_MAP, getTypeName
 } from '../../lib/util/ModelUtil';
 
 import { createContainer, drawnElements } from '../helper';
+import { validate } from '../xsd';
 
 function typesOf(...layers) {
   return layers.flatMap(layer => [ ...layer.keys() ]);
 }
 
-// the layers offered by the palette
-const PALETTE_TYPES = typesOf(
-  STRATEGY_ELEMENT_MAP, BUSINESS_ELEMENT_MAP, APPLICATION_ELEMENT_MAP, TECHNOLOGY_ELEMENT_MAP
-);
-
-// the other layers: not offered by the palette yet, but found in imported models
-const OTHER_TYPES = typesOf(
+// every ArchiMate 3.2 element type, all offered by the palette
+const ELEMENT_TYPES = typesOf(
+  STRATEGY_ELEMENT_MAP, BUSINESS_ELEMENT_MAP, APPLICATION_ELEMENT_MAP, TECHNOLOGY_ELEMENT_MAP,
   PHYSICAL_ELEMENT_MAP, MOTIVATION_ELEMENT_MAP, IMP_MIG_ELEMENT_MAP, OTHER_ELEMENT_MAP
 );
-
-// known gap: no pictogram in PathMap yet, they are drawn as a box with their name
-const NO_PICTOGRAM_TYPES = OTHER_TYPES.filter(type => type !== 'ImplementationEvent');
 
 async function newModeler() {
   const modeler = new Modeler({ container: createContainer() });
@@ -50,7 +44,7 @@ describe('Modeler', () => {
     expect(drawnElements(modeler)).toHaveLength(0);
   });
 
-  it.each([ ...PALETTE_TYPES, ...OTHER_TYPES ])('creates and draws a %s', async type => {
+  it.each(ELEMENT_TYPES)('creates and draws a %s', async type => {
     const modeler = await newModeler();
 
     const shape = addShape(modeler, type, { x: 200, y: 200 });
@@ -60,13 +54,21 @@ describe('Modeler', () => {
     expect(modeler.getModel().views.diagrams.view[0].node).toContain(shape.businessObject);
   });
 
-  // remove a type from NO_PICTOGRAM_TYPES once its pictogram exists
-  it.each(NO_PICTOGRAM_TYPES)('draws a %s without pictogram yet', async type => {
+  it.each(ELEMENT_TYPES)('draws the pictogram of a %s', async type => {
     const modeler = await newModeler();
 
     const shape = addShape(modeler, type, { x: 200, y: 200 });
 
-    expect(modeler.get('elementRegistry').getGraphics(shape).querySelectorAll('path')).toHaveLength(0);
+    expect(modeler.get('elementRegistry').getGraphics(shape).querySelectorAll('path').length).toBeGreaterThan(0);
+  });
+
+  it.each(ELEMENT_TYPES)('offers a %s in the palette', async type => {
+    const modeler = await newModeler();
+    const entries = modeler.get('palette').getEntries();
+
+    const entry = Object.values(entries).find(e => e.title === 'Create ' + getTypeName(type));
+
+    expect(entry).toBeTruthy();
   });
 
   it('nests an element in another one', async () => {
@@ -88,6 +90,28 @@ describe('Modeler', () => {
     expect(connection.source).toBe(actor);
     expect(connection.target).toBe(role);
     expect(modeler.getModel().relationships.relationship).toHaveLength(1);
+  });
+
+  it.each([
+    [ 'Requirement', 'Goal', 'Realization' ],
+    [ 'Stakeholder', 'Driver', 'Association' ],
+    [ 'WorkPackage', 'Deliverable', 'Realization' ],
+    [ 'Plateau', 'Gap', 'Association' ],
+    [ 'Equipment', 'Facility', 'Assignment' ],
+    [ 'Location', 'Facility', 'Aggregation' ]
+  ])('connects a %s to a %s', async (sourceType, targetType, relationshipType) => {
+    const modeler = await newModeler();
+    const rules = modeler.get('archimateRules');
+    const source = addShape(modeler, sourceType, { x: 100, y: 100 });
+    const target = addShape(modeler, targetType, { x: 400, y: 100 });
+
+    expect(rules.canConnect(source, target)).toBeTruthy();
+
+    const connection = modeler.get('modeling').connect(source, target, { type: relationshipType });
+
+    expect(connection.businessObject.relationshipRef.type).toBe(relationshipType);
+    const { xml } = await modeler.saveXML();
+    expect(await validate(xml)).toEqual([]);
   });
 
   it('saves a model that it can open again unchanged', async () => {
