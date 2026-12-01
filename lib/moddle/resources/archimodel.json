@@ -1,0 +1,20 @@
+{
+  "name": "ArchiModel extensions",
+  "uri": "https://archimodel.net/xsd/1.0/",
+  "prefix": "am",
+  "types": [
+    {
+      "name": "NodeExtension",
+      "extends": [
+        "archimate:ViewNodeType"
+      ],
+      "properties": [
+        {
+          "name": "textAlign",
+          "isAttr": true,
+          "type": "String"
+        }
+      ]
+    }
+  ]
+}

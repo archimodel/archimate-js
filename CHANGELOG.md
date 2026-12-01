@@ -4,6 +4,32 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 0.2.0
+
+* `TEST`: conformity tests to the ArchiMate Model Exchange File Format (The Open Group, XSD 3.1):
+   * the XML written by archimate-js is validated against the Open Group schemas with `xmllint-wasm`
+   * the Open Group example models are test fixtures
+   * the cases archimate-js does not support yet are marked `it.fails`
+* `FEAT`: `resources/xsd`: the exchange format schemas, and `archimodel.xsd` for the ArchiModel extension attributes (`am:textAlign` on view nodes)
+* `FEAT`: models are read and written in the ArchiMate Model Exchange File Format (ArchiMate 3.2, XSD 3.1, valid against the Open Group schemas):
+   * default namespace `http://www.opengroup.org/xsd/archimate/3.0/`, `identifier` attributes, types in `xsi:type` (`<element xsi:type="BusinessActor">`, `<view xsi:type="Diagram">`, `<node xsi:type="Element">`, `<connection xsi:type="Relationship">`)
+   * connections store their `<bendpoint>`s only: their ends are docked on the source and target when the model is opened
+   * the text alignment of a node is the extension attribute `am:textAlign` (namespace `https://archimodel.net/xsd/1.0/`)
+   * coordinates are written as integers >= 0 (a view drawn at negative coordinates is shifted)
+   * metadata (Dublin Core), organizations and property definitions are kept
+   * a model without view opens on a new empty view
+   * the ArchiMate types without pictogram yet are drawn as a box with their name, so that any model opens
+* `FEAT`: properties (name / value pairs) of the model, elements, relationships and views:
+   * `modeling.updateConceptProperties(concept, [{ name, value }])`, undoable: properties with the same name share their `<propertyDefinition>` (type `string`), a new name adds one
+   * `getConceptProperties(concept)` (`lib/util/ModelUtil`) returns them as `[{ name, value }]`
+* `BREAKING`: the previous archimate-js XML format (`<archimate:model>`, `id`, `type`, `<waypoints>`) is no longer read
+* `BREAKING`: model API, for applications using the moddle objects:
+   * `model.elements.element`, `model.relationships.relationship`, `model.views.diagrams.view` (were `elementsNode.baseElements`, `relationshipsNode.relationships`, `views.diagrams.viewsList`)
+   * `view.node` and `view.connection` (were `view.viewElements`), `node.node` (was `node.nodes`), `connection.bendpoint` (was `connection.waypointsNode`)
+   * `type` is read-only, given by the moddle type: changing the type of an element or relationship creates a new one
+   * `id` remains available as an alias of `identifier`
+* `KNOWN LIMITATION`: `name`, `documentation`, `label` and property values keep one language: when a file has several (`xml:lang`), the last one is kept
+
 ## 0.1.0
 
 * `FEAT`: read-only `Viewer` and `NavigatedViewer`, on the bpmn-js model:
