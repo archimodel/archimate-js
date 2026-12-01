@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  ArchiModel extension attributes for the ArchiMate Model Exchange File Format.
+  The exchange format allows attributes from other namespaces on view nodes
+  and connections (xs:anyAttribute namespace="##other" processContents="strict"),
+  so each of them must be declared here.
+-->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+           targetNamespace="https://archimodel.net/xsd/1.0/"
+           version="1.0">
+
+    <xs:attribute name="textAlign">
+        <xs:annotation>
+            <xs:documentation>Position of the label in a node, e.g. "center-middle".</xs:documentation>
+        </xs:annotation>
+        <xs:simpleType>
+            <xs:restriction base="xs:token">
+                <xs:pattern value="(left|center|right)-(top|middle|bottom)"/>
+            </xs:restriction>
+        </xs:simpleType>
+    </xs:attribute>
+
+</xs:schema>
