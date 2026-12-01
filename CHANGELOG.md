@@ -4,6 +4,15 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 0.1.0
+
+* `FEAT`: read-only `Viewer` and `NavigatedViewer`, on the bpmn-js model:
+   * `Viewer`: opens a model, draws a view, selection and overlays; no editing service (`modeling`, `commandStack`, palette, context pad, direct editing…) and no navigation
+   * `NavigatedViewer`: `Viewer` + navigation (move the canvas, zoom with the wheel, touch, arrow keys)
+   * `Modeler`: `NavigatedViewer` + modeling, unchanged
+* `BREAKING`: `Viewer` no longer includes navigation nor the modeling module: use `NavigatedViewer` for a viewer the user can move around in
+* `CHORE`: `ElementFactory` and `ArchimateFactory` move to `lib/core` (import and rendering need them, not editing)
+
 ## 0.0.5
 
 * `FIX`: open a view other than the first one (`importXML(xml, viewId)`, `openView(viewId)`)
