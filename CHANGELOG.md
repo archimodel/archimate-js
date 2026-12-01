@@ -19,6 +19,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
    * metadata (Dublin Core), organizations and property definitions are kept
    * a model without view opens on a new empty view
    * the ArchiMate types without pictogram yet are drawn as a box with their name, so that any model opens
+* `FEAT`: properties (name / value pairs) of the model, elements, relationships and views:
+   * `modeling.updateConceptProperties(concept, [{ name, value }])`, undoable: properties with the same name share their `<propertyDefinition>` (type `string`), a new name adds one
+   * `getConceptProperties(concept)` (`lib/util/ModelUtil`) returns them as `[{ name, value }]`
 * `BREAKING`: the previous archimate-js XML format (`<archimate:model>`, `id`, `type`, `<waypoints>`) is no longer read
 * `BREAKING`: model API, for applications using the moddle objects:
    * `model.elements.element`, `model.relationships.relationship`, `model.views.diagrams.view` (were `elementsNode.baseElements`, `relationshipsNode.relationships`, `views.diagrams.viewsList`)
