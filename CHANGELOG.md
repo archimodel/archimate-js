@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * `FEAT`: the whole ArchiMate 3.2 notation: pictograms of the physical (Equipment, Facility, Distribution Network, Material), motivation (Stakeholder, Driver, Assessment, Goal, Outcome, Principle, Requirement, Constraint, Meaning, Value), implementation & migration (Work Package, Deliverable, Plateau, Gap) and other (Grouping, Location) elements
 * `FEAT`: the palette offers every ArchiMate 3.2 element type, by layer
 * `FEAT`: default colors of the Other layer (Grouping in white, Location in orange) and of Plateau (light green)
+* `FEAT`: Business Role has the same pictogram shape as Stakeholder
 * `FEAT`: a pictogram can have several parts, each one filled with the element color, solid or transparent, with a plain or dashed line
 
 ## 0.2.0
