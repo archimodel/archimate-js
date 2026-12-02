@@ -26,6 +26,63 @@
   box-shadow: 0 1px 1px 0 rgba(0, 0, 0, 0.2) !important;
 }
 
+/* PALETTE GROUPS */
+
+.djs-palette .group {
+  overflow: hidden; /* contains the floating entries */
+  padding-bottom: 4px;
+}
+
+.djs-palette .group.ajs-collapsed {
+  padding-bottom: 0;
+}
+
+.djs-palette .group.ajs-collapsed .entry:not(.ajs-palette-header) {
+  display: none;
+}
+
+.djs-palette .entry.ajs-palette-header {
+  display: flex;
+  align-items: center;
+  float: none;
+  box-sizing: border-box;
+  width: 100%;
+  height: 22px;
+  padding: 0 4px;
+  border: none;
+  border-top: solid 1px var(--palette-separator-color);
+  background: none;
+  color: #444;
+  font: 500 11px Quicksand, sans-serif;
+  line-height: 22px;
+  cursor: pointer;
+}
+
+.djs-palette .entry.ajs-palette-header:hover {
+  background-color: lightgrey;
+}
+
+.ajs-palette-chevron {
+  flex: none;
+  width: 5px;
+  height: 5px;
+  margin: 0 6px 3px 3px;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg);
+}
+
+.ajs-collapsed .ajs-palette-chevron {
+  margin: 0 7px 0 2px;
+  transform: rotate(-45deg);
+}
+
+.ajs-palette-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 /* TEXT OPTIONS POPUP MENU */
 
 .djs-popup.text-options .entry {
