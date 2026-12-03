@@ -636,3 +636,297 @@ height: 16px !important;
 .ajs-image:hover {
 fill: rgb(255, 116, 0);
 }
+
+.archimate-physical-distribution-network {
+background-image: url("./icons/physical_distribution_network.svg");
+background-repeat: no-repeat;
+background-size: 18px 18px;
+background-position: center;
+margin: 4px 0px 0px 4px;
+width: 22px !important;
+height: 22px !important;
+}
+
+.archimate-physical-distribution-network:hover {
+background-color: lightgrey;
+}
+
+.archimate-physical-equipment {
+background-image: url("./icons/physical_equipment.svg");
+background-repeat: no-repeat;
+background-size: 18px 18px;
+background-position: center;
+margin: 4px 0px 0px 4px;
+width: 22px !important;
+height: 22px !important;
+}
+
+.archimate-physical-equipment:hover {
+background-color: lightgrey;
+}
+
+.archimate-physical-facility {
+background-image: url("./icons/physical_facility.svg");
+background-repeat: no-repeat;
+background-size: 18px 18px;
+background-position: center;
+margin: 4px 0px 0px 4px;
+width: 22px !important;
+height: 22px !important;
+}
+
+.archimate-physical-facility:hover {
+background-color: lightgrey;
+}
+
+.archimate-physical-material {
+background-image: url("./icons/physical_material.svg");
+background-repeat: no-repeat;
+background-size: 18px 18px;
+background-position: center;
+margin: 4px 0px 0px 4px;
+width: 22px !important;
+height: 22px !important;
+}
+
+.archimate-physical-material:hover {
+background-color: lightgrey;
+}
+
+.archimate-motivation-assessment {
+background-image: url("./icons/motivation_assessment.svg");
+background-repeat: no-repeat;
+background-size: 18px 18px;
+background-position: center;
+margin: 4px 0px 0px 4px;
+width: 22px !important;
+height: 22px !important;
+}
+
+.archimate-motivation-assessment:hover {
+background-color: lightgrey;
+}
+
+.archimate-motivation-constraint {
+background-image: url("./icons/motivation_constraint.svg");
+background-repeat: no-repeat;
+background-size: 18px 18px;
+background-position: center;
+margin: 4px 0px 0px 4px;
+width: 22px !important;
+height: 22px !important;
+}
+
+.archimate-motivation-constraint:hover {
+background-color: lightgrey;
+}
+
+.archimate-motivation-driver {
+background-image: url("./icons/motivation_driver.svg");
+background-repeat: no-repeat;
+background-size: 18px 18px;
+background-position: center;
+margin: 4px 0px 0px 4px;
+width: 22px !important;
+height: 22px !important;
+}
+
+.archimate-motivation-driver:hover {
+background-color: lightgrey;
+}
+
+.archimate-motivation-goal {
+background-image: url("./icons/motivation_goal.svg");
+background-repeat: no-repeat;
+background-size: 18px 18px;
+background-position: center;
+margin: 4px 0px 0px 4px;
+width: 22px !important;
+height: 22px !important;
+}
+
+.archimate-motivation-goal:hover {
+background-color: lightgrey;
+}
+
+.archimate-motivation-meaning {
+background-image: url("./icons/motivation_meaning.svg");
+background-repeat: no-repeat;
+background-size: 18px 18px;
+background-position: center;
+margin: 4px 0px 0px 4px;
+width: 22px !important;
+height: 22px !important;
+}
+
+.archimate-motivation-meaning:hover {
+background-color: lightgrey;
+}
+
+.archimate-motivation-outcome {
+background-image: url("./icons/motivation_outcome.svg");
+background-repeat: no-repeat;
+background-size: 18px 18px;
+background-position: center;
+margin: 4px 0px 0px 4px;
+width: 22px !important;
+height: 22px !important;
+}
+
+.archimate-motivation-outcome:hover {
+background-color: lightgrey;
+}
+
+.archimate-motivation-principle {
+background-image: url("./icons/motivation_principle.svg");
+background-repeat: no-repeat;
+background-size: 18px 18px;
+background-position: center;
+margin: 4px 0px 0px 4px;
+width: 22px !important;
+height: 22px !important;
+}
+
+.archimate-motivation-principle:hover {
+background-color: lightgrey;
+}
+
+.archimate-motivation-requirement {
+background-image: url("./icons/motivation_requirement.svg");
+background-repeat: no-repeat;
+background-size: 18px 18px;
+background-position: center;
+margin: 4px 0px 0px 4px;
+width: 22px !important;
+height: 22px !important;
+}
+
+.archimate-motivation-requirement:hover {
+background-color: lightgrey;
+}
+
+.archimate-motivation-stakeholder {
+background-image: url("./icons/motivation_stakeholder.svg");
+background-repeat: no-repeat;
+background-size: 18px 18px;
+background-position: center;
+margin: 4px 0px 0px 4px;
+width: 22px !important;
+height: 22px !important;
+}
+
+.archimate-motivation-stakeholder:hover {
+background-color: lightgrey;
+}
+
+.archimate-motivation-value {
+background-image: url("./icons/motivation_value.svg");
+background-repeat: no-repeat;
+background-size: 18px 18px;
+background-position: center;
+margin: 4px 0px 0px 4px;
+width: 22px !important;
+height: 22px !important;
+}
+
+.archimate-motivation-value:hover {
+background-color: lightgrey;
+}
+
+.archimate-imp-mig-deliverable {
+background-image: url("./icons/imp_mig_deliverable.svg");
+background-repeat: no-repeat;
+background-size: 18px 18px;
+background-position: center;
+margin: 4px 0px 0px 4px;
+width: 22px !important;
+height: 22px !important;
+}
+
+.archimate-imp-mig-deliverable:hover {
+background-color: lightgrey;
+}
+
+.archimate-imp-mig-gap {
+background-image: url("./icons/imp_mig_gap.svg");
+background-repeat: no-repeat;
+background-size: 18px 18px;
+background-position: center;
+margin: 4px 0px 0px 4px;
+width: 22px !important;
+height: 22px !important;
+}
+
+.archimate-imp-mig-gap:hover {
+background-color: lightgrey;
+}
+
+.archimate-imp-mig-implementation-event {
+background-image: url("./icons/imp_mig_implementation_event.svg");
+background-repeat: no-repeat;
+background-size: 18px 18px;
+background-position: center;
+margin: 4px 0px 0px 4px;
+width: 22px !important;
+height: 22px !important;
+}
+
+.archimate-imp-mig-implementation-event:hover {
+background-color: lightgrey;
+}
+
+.archimate-imp-mig-plateau {
+background-image: url("./icons/imp_mig_plateau.svg");
+background-repeat: no-repeat;
+background-size: 18px 18px;
+background-position: center;
+margin: 4px 0px 0px 4px;
+width: 22px !important;
+height: 22px !important;
+}
+
+.archimate-imp-mig-plateau:hover {
+background-color: lightgrey;
+}
+
+.archimate-imp-mig-work-package {
+background-image: url("./icons/imp_mig_work_package.svg");
+background-repeat: no-repeat;
+background-size: 18px 18px;
+background-position: center;
+margin: 4px 0px 0px 4px;
+width: 22px !important;
+height: 22px !important;
+}
+
+.archimate-imp-mig-work-package:hover {
+background-color: lightgrey;
+}
+
+.archimate-other-grouping {
+background-image: url("./icons/other_grouping.svg");
+background-repeat: no-repeat;
+background-size: 18px 18px;
+background-position: center;
+margin: 4px 0px 0px 4px;
+width: 22px !important;
+height: 22px !important;
+}
+
+.archimate-other-grouping:hover {
+background-color: lightgrey;
+}
+
+.archimate-other-location {
+background-image: url("./icons/other_location.svg");
+background-repeat: no-repeat;
+background-size: 18px 18px;
+background-position: center;
+margin: 4px 0px 0px 4px;
+width: 22px !important;
+height: 22px !important;
+}
+
+.archimate-other-location:hover {
+background-color: lightgrey;
+}

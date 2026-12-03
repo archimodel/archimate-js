@@ -4,6 +4,15 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 0.3.0
+
+* `FEAT`: the whole ArchiMate 3.2 notation: pictograms of the physical (Equipment, Facility, Distribution Network, Material), motivation (Stakeholder, Driver, Assessment, Goal, Outcome, Principle, Requirement, Constraint, Meaning, Value), implementation & migration (Work Package, Deliverable, Plateau, Gap) and other (Grouping, Location) elements
+* `FEAT`: the palette offers every ArchiMate 3.2 element type, by layer
+* `FEAT`: each layer of the palette can be collapsed and expanded (remembered in the browser); Note is now next to the tools, at the top
+* `FEAT`: default colors of the Other layer (Grouping in white, Location in orange) and of Plateau (light green)
+* `FEAT`: Business Role has the same pictogram shape as Stakeholder
+* `FEAT`: a pictogram can have several parts, each one filled with the element color, solid or transparent, with a plain or dashed line
+
 ## 0.2.0
 
 * `TEST`: conformity tests to the ArchiMate Model Exchange File Format (The Open Group, XSD 3.1):
