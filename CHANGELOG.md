@@ -4,7 +4,7 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## Unreleased
+## 0.3.0
 
 * `FEAT`: the whole ArchiMate 3.2 notation: pictograms of the physical (Equipment, Facility, Distribution Network, Material), motivation (Stakeholder, Driver, Assessment, Goal, Outcome, Principle, Requirement, Constraint, Meaning, Value), implementation & migration (Work Package, Deliverable, Plateau, Gap) and other (Grouping, Location) elements
 * `FEAT`: the palette offers every ArchiMate 3.2 element type, by layer
