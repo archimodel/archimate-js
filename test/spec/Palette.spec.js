@@ -66,6 +66,14 @@ describe('palette', () => {
     expect(isShown('archimate-business-actor')).toBe(true);
   });
 
+  it('puts the physical elements in the technology group', async () => {
+    const { container, isShown } = await newPalette();
+
+    expect(container.querySelector('.djs-palette [data-group="Physical"]')).toBeNull();
+    expect(container.querySelector('.djs-palette [data-group="Technology"] .archimate-physical-equipment')).toBeTruthy();
+    expect(isShown('archimate-physical-equipment')).toBe(true);
+  });
+
   it('always shows the note, and has no line at the bottom', async () => {
     const { container, isShown } = await newPalette();
 
