@@ -4,6 +4,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 0.3.1
+
+* `FIX`: Motivation elements have their four corners cut at 45 degrees; their pictogram moves left, away from the cut corner
+* `FIX`: Grouping has a dashed border
+* `FIX`: Location is filled in light pink, rgb(234, 210, 227), instead of orange (shapes already saved keep their color)
+* `FIX`: the palette shows the physical elements in the Technology group; there is no Physical group any more
+* `FIX`: pictograms: tighter loop for Work Package, filled center for Outcome, smaller circle and thicker handle for Assessment; Principle, Location and Goal are as high as Application Component
+
 ## 0.3.0
 
 * `FEAT`: the whole ArchiMate 3.2 notation: pictograms of the physical (Equipment, Facility, Distribution Network, Material), motivation (Stakeholder, Driver, Assessment, Goal, Outcome, Principle, Requirement, Constraint, Meaning, Value), implementation & migration (Work Package, Deliverable, Plateau, Gap) and other (Grouping, Location) elements
