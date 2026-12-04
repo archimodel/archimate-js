@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
 <svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <path d="m 2 0.5 l 14 0 l 0 17 l -14 0 z" fill="#CCCCFF" stroke="black" stroke-width="0.9" />
-    <path d="m 7.9 3 l 2.2 0 l -0.5 8 l -1.2 0 z" fill="black" stroke="black" stroke-width="0.9" />
-    <path d="m 8 14 a 1 1 0 1 0 2 0 a 1 1 0 1 0 -2 0 z" fill="black" stroke="black" stroke-width="0.9" />
+    <path d="m 3 1.5 l 12 0 l 0 15 l -12 0 z" fill="#CCCCFF" stroke="black" stroke-width="0.9" />
+    <path d="m 7.9 3.5 l 2.2 0 l -0.5 7 l -1.2 0 z" fill="black" stroke="black" stroke-width="0.9" />
+    <path d="m 8 13.3 a 1 1 0 1 0 2 0 a 1 1 0 1 0 -2 0 z" fill="black" stroke="black" stroke-width="0.9" />
 </svg>

@@ -71,6 +71,42 @@ describe('Modeler', () => {
     expect(entry).toBeTruthy();
   });
 
+  it.each([ ...MOTIVATION_ELEMENT_MAP.keys() ])('draws a %s with cut corners', async type => {
+    const modeler = await newModeler();
+
+    const shape = addShape(modeler, type, { x: 200, y: 200 });
+    const outline = modeler.get('elementRegistry').getGraphics(shape).querySelector('.djs-visual > :first-child');
+
+    expect(outline.tagName).toBe('path');
+    expect(outline.getAttribute('d')).toMatch(/^M10,0/);
+  });
+
+  it('draws a Grouping with a dashed border', async () => {
+    const modeler = await newModeler();
+
+    const shape = addShape(modeler, 'Grouping', { x: 200, y: 200 });
+    const outline = modeler.get('elementRegistry').getGraphics(shape).querySelector('.djs-visual > rect');
+
+    expect(outline.style.strokeDasharray || outline.getAttribute('stroke-dasharray')).toMatch(/6/);
+  });
+
+  it('draws a Location with a solid border', async () => {
+    const modeler = await newModeler();
+
+    const shape = addShape(modeler, 'Location', { x: 200, y: 200 });
+    const outline = modeler.get('elementRegistry').getGraphics(shape).querySelector('.djs-visual > rect');
+
+    expect(outline.getAttribute('stroke-dasharray')).toBeNull();
+  });
+
+  it('colors a new Location in light pink', async () => {
+    const modeler = await newModeler();
+
+    const shape = addShape(modeler, 'Location', { x: 200, y: 200 });
+
+    expect(shape.style.fillColor).toBe('#EAD2E3');
+  });
+
   it('nests an element in another one', async () => {
     const modeler = await newModeler();
     const node = addShape(modeler, 'Node', { x: 300, y: 300 });

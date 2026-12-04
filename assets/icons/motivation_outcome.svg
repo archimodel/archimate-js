@@ -2,7 +2,7 @@
 <svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
     <path d="m 0.5 10.2 a 7.3 7.3 0 1 0 14.6 0 a 7.3 7.3 0 1 0 -14.6 0 z" fill="#CCCCFF" stroke="black" stroke-width="0.9" />
     <path d="m 3.3 10.2 a 4.5 4.5 0 1 0 9 0 a 4.5 4.5 0 1 0 -9 0 z" fill="#CCCCFF" stroke="black" stroke-width="0.9" />
-    <path d="m 6 10.2 a 1.8 1.8 0 1 0 3.6 0 a 1.8 1.8 0 1 0 -3.6 0 z" fill="#CCCCFF" stroke="black" stroke-width="0.9" />
+    <path d="m 6 10.2 a 1.8 1.8 0 1 0 3.6 0 a 1.8 1.8 0 1 0 -3.6 0 z" fill="black" stroke="black" stroke-width="0.9" />
     <path d="m 7.8 10.2 l 7.8 -7.8" fill="none" stroke="black" stroke-width="0.9" />
     <path d="m 14.2 3.8 l 0 -1.8 l 1.6 -1.6 l 0.2 1.6 l 1.6 0.2 l -1.6 1.6 z" fill="black" stroke="none" stroke-width="0.9" />
 </svg>
