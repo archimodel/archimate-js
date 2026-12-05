@@ -31,7 +31,7 @@ function clickTextMenu(modeler, shape, id) {
   entries.find(entry => entry.id === id).action();
 }
 
-describe('font style', () => {
+describe('text style', () => {
 
   it('reads a list of values', () => {
     expect(hasFontStyle('bold italic', 'italic')).toBe(true);
@@ -85,20 +85,38 @@ describe('font style', () => {
     expect(fontOf(modeler, actor).fontStyle).toBe('normal');
   });
 
+  it('draws the text in its font color, and undoes it', async () => {
+    const modeler = await openSimpleModel();
+    const actor = actorOf(modeler);
+    const fill = () => window.getComputedStyle(
+      modeler.get('elementRegistry').getGraphics(actor).querySelector('text')).fill;
+
+    expect(fill()).toBe('rgb(0, 0, 0)');
+
+    modeler.get('modeling').updateStyle(actor, { fontColor: '#FF0000' });
+    expect(fill()).toBe('rgb(255, 0, 0)');
+
+    modeler.get('commandStack').undo();
+    expect(actor.style.fontColor).toBeUndefined();
+    expect(fill()).toBe('rgb(0, 0, 0)');
+  });
+
   it('saves the font style in the exchange format and reads it again', async () => {
     const modeler = await openSimpleModel();
 
-    modeler.get('modeling').updateStyle(actorOf(modeler), { fontStyle: 'bold italic' });
+    modeler.get('modeling').updateStyle(actorOf(modeler), { fontStyle: 'bold italic', fontColor: '#FF0000' });
     const { xml } = await modeler.saveXML({ format: true });
 
     expect(await validate(xml)).toEqual([]);
     expect(xml).toMatch(/<font [^>]*style="bold italic"/);
+    expect(xml).toMatch(/<color r="255" g="0" b="0"/);
 
     const other = new Modeler({ container: createContainer() });
     await other.importXML(xml);
     const actor = actorOf(other);
 
     expect(actor.style.fontStyle).toBe('bold italic');
+    expect(actor.style.fontColor).toBe('#ff0000ff');
     expect(fontOf(other, actor)).toEqual({ fontWeight: '700', fontStyle: 'italic' });
   });
 });
