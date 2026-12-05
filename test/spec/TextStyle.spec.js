@@ -74,6 +74,24 @@ describe('text style', () => {
     expect(decodeURIComponent(entries[2].imageUrl)).toContain('fill="#C00000"');
   });
 
+  it('borders the font color button of a very light color (#fxfxfx)', async () => {
+    const modeler = await openSimpleModel();
+    const actor = actorOf(modeler);
+    const icon = () => decodeURIComponent(
+      modeler.get('textMenuProvider').getEntries(actor).find(entry => entry.id === 'font-color').imageUrl);
+
+    expect(icon()).not.toContain('stroke=');
+
+    modeler.get('modeling').updateStyle(actor, { fontColor: '#FFF8F0' });
+    expect(icon()).toContain('stroke="#ececec"');
+
+    modeler.get('modeling').updateStyle(actor, { fontColor: '#fafafaff' });
+    expect(icon()).toContain('stroke="#ececec"');
+
+    modeler.get('modeling').updateStyle(actor, { fontColor: '#F0E0F0' });
+    expect(icon()).not.toContain('stroke=');
+  });
+
   it('lets the application choose the font color', async () => {
     const modeler = await openSimpleModel();
     const actor = actorOf(modeler);
