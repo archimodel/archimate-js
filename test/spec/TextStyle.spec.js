@@ -63,6 +63,53 @@ describe('text style', () => {
     expect(actor.style.fontStyle).toBe('plain');
   });
 
+  it('shows the font color in the text menu, after Bold and Italic', async () => {
+    const modeler = await openSimpleModel();
+    const actor = actorOf(modeler);
+
+    modeler.get('modeling').updateStyle(actor, { fontColor: '#C00000' });
+    const entries = modeler.get('textMenuProvider').getEntries(actor);
+
+    expect(entries.map(entry => entry.id).slice(0, 3)).toEqual([ 'text-bold', 'text-italic', 'font-color' ]);
+    expect(decodeURIComponent(entries[2].imageUrl)).toContain('fill="#C00000"');
+  });
+
+  it('lets the application choose the font color', async () => {
+    const modeler = await openSimpleModel();
+    const actor = actorOf(modeler);
+    let asked;
+
+    modeler.get('eventBus').on('textMenu.fontColor', event => {
+      asked = { elements: event.elements, fontColor: event.fontColor };
+      return true;
+    });
+
+    clickTextMenu(modeler, actor, 'font-color');
+
+    expect(asked).toEqual({ elements: actor, fontColor: '#000000' });
+    expect(document.querySelector('.ajs-font-color-input')).toBeNull();
+  });
+
+  it('opens the color dialog of the browser when no application listens', async () => {
+    const modeler = await openSimpleModel();
+    const actor = actorOf(modeler);
+
+    clickTextMenu(modeler, actor, 'font-color');
+
+    const input = document.querySelector('.ajs-font-color-input');
+    expect(input.type).toBe('color');
+    expect(input.value).toBe('#000000');
+
+    input.value = '#00aa00';
+    input.dispatchEvent(new Event('change'));
+
+    expect(actor.style.fontColor).toBe('#00aa00');
+    expect(document.querySelector('.ajs-font-color-input')).toBeNull();
+
+    modeler.get('commandStack').undo();
+    expect(actor.style.fontColor).toBeUndefined();
+  });
+
   it('draws bold and italic text', async () => {
     const modeler = await openSimpleModel();
     const actor = actorOf(modeler);
