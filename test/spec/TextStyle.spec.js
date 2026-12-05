@@ -119,4 +119,85 @@ describe('text style', () => {
     expect(actor.style.fontColor).toBe('#ff0000ff');
     expect(fontOf(other, actor)).toEqual({ fontWeight: '700', fontStyle: 'italic' });
   });
+
+  it('places the text at the bottom of a shape, from the text menu too', async () => {
+    const modeler = await openSimpleModel();
+    const actor = actorOf(modeler);
+    const textBottom = () => {
+      const gfx = modeler.get('elementRegistry').getGraphics(actor);
+      const text = gfx.querySelector('text');
+      return text.getBoundingClientRect().bottom - gfx.getBoundingClientRect().top;
+    };
+
+    const middle = textBottom();
+
+    clickTextMenu(modeler, actor, 'bottom-position');
+
+    expect(actor.style.textPosition).toBe('bottom');
+    expect(textBottom()).toBeGreaterThan(middle);
+
+    // the text ends near the bottom border, 5 pixels of padding above it
+    expect(Math.abs(textBottom() - (actor.height - 5))).toBeLessThan(4);
+  });
+
+  it('saves a text at the bottom and reads it again', async () => {
+    const modeler = await openSimpleModel();
+
+    modeler.get('modeling').updateStyle(actorOf(modeler), { textPosition: 'bottom' });
+    const { xml } = await modeler.saveXML({ format: true });
+
+    expect(await validate(xml)).toEqual([]);
+    expect(xml).toContain('identifier="view-1-actor" x="40" y="72" w="120" h="55" am:textAlign="center-bottom"');
+
+    const other = new Modeler({ container: createContainer() });
+    await other.importXML(xml);
+
+    expect(actorOf(other).style.textPosition).toBe('bottom');
+  });
+});
+
+describe('line width', () => {
+
+  /** The width of the line of the drawn shape or connection */
+  function lineWidthOf(modeler, element) {
+    const visual = modeler.get('elementRegistry').getGraphics(element).querySelector('.djs-visual > *');
+    return window.getComputedStyle(visual).strokeWidth;
+  }
+
+  it('draws the lines of a shape and of a connection in their width, and undoes it', async () => {
+    const modeler = await openSimpleModel();
+    const actor = actorOf(modeler);
+    const assignment = modeler.get('elementRegistry').get('view-1-assignment');
+
+    expect(lineWidthOf(modeler, actor)).toBe('1px');
+
+    modeler.get('modeling').updateStyle(actor, { lineWidth: 3 });
+    modeler.get('modeling').updateStyle(assignment, { lineWidth: 4 });
+
+    expect(lineWidthOf(modeler, actor)).toBe('3px');
+    expect(lineWidthOf(modeler, assignment)).toBe('4px');
+
+    modeler.get('commandStack').undo();
+    modeler.get('commandStack').undo();
+
+    expect(actor.style.lineWidth).toBeUndefined();
+    expect(lineWidthOf(modeler, actor)).toBe('1px');
+    expect(lineWidthOf(modeler, assignment)).toBe('1px');
+  });
+
+  it('saves the line width of a shape in the exchange format and reads it again', async () => {
+    const modeler = await openSimpleModel();
+
+    modeler.get('modeling').updateStyle(actorOf(modeler), { lineWidth: 3 });
+    const { xml } = await modeler.saveXML({ format: true });
+
+    expect(await validate(xml)).toEqual([]);
+    expect(xml).toMatch(/identifier="view-1-actor"[^>]*>\s*<style lineWidth="3">/);
+
+    const other = new Modeler({ container: createContainer() });
+    await other.importXML(xml);
+
+    expect(actorOf(other).style.lineWidth).toBe(3);
+    expect(lineWidthOf(other, actorOf(other))).toBe('3px');
+  });
 });
