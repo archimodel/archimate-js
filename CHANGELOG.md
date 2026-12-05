@@ -4,6 +4,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 0.3.2
+
+* `FEAT`: italic text; bold and italic are switched on and off, in the text menu too (`hasFontStyle`, `toggleFontStyle` in `StyleUtil`; `plain` when none is left)
+* `FEAT`: the text is drawn in its font color, and kept while it is edited
+* `FEAT`: font of the model: the text is drawn in the font of the exchange format (`<font name size>`, size in points); a font the computer does not have falls back to Quicksand, keeping size and style, and its name is kept in the model (`FontUtil`: common fonts and sizes, `isFontAvailable`, `getAvailableFonts`)
+* `FEAT`: the default font is Quicksand 10 pt (13.33 px) instead of 13 px
+* `FEAT`: text at the bottom of a shape (`am:textAlign` `x-bottom`), Bottom in the text menu
+* `FEAT`: line width of shapes and connections (`lineWidth` of `<style>`); the arrows of a relationship grow with its line (x1.5 at 3 px, x2 at 5 px)
+* `FEAT`: the text menu has three rows (style, position, alignment) and a font color button; a click fires `textMenu.fontColor` (`FONT_COLOR_EVENT`) for the application, else the color dialog of the browser opens
+* `FIX`: undoing a change of style gave back the font color as an rgba object
+* `FIX`: undoing a change of line width works for shapes too
+
 ## 0.3.1
 
 * `FIX`: Motivation elements have their four corners cut at 45 degrees; their pictogram moves left, away from the cut corner
