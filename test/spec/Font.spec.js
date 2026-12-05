@@ -17,6 +17,9 @@ async function open(xml) {
   return modeler;
 }
 
+// the default font size, 10 pt, as the browser shows it
+const DEFAULT_SIZE = '13.3333px';
+
 function actorOf(modeler) {
   return modeler.get('elementRegistry').get('view-1-actor');
 }
@@ -30,10 +33,10 @@ function fontOf(modeler, shape) {
 
 describe('font', () => {
 
-  it('converts points to pixels, 13 px without size', () => {
+  it('converts points to pixels, 10 pt without size', () => {
     expect(pointsToPixels(12)).toBe(16);
     expect(pointsToPixels(9)).toBe(12);
-    expect(pointsToPixels(undefined)).toBe(13);
+    expect(pointsToPixels(undefined)).toBeCloseTo(13.333);
   });
 
   it('falls back to the default font', () => {
@@ -52,7 +55,7 @@ describe('font', () => {
     const modeler = await open(simpleModel);
     const actor = actorOf(modeler);
 
-    expect(fontOf(modeler, actor).fontSize).toBe('13px');
+    expect(fontOf(modeler, actor).fontSize).toBe(DEFAULT_SIZE);
 
     modeler.get('modeling').updateStyle(actor, { fontName: 'Courier New', fontSize: 12 });
 
@@ -64,7 +67,7 @@ describe('font', () => {
     modeler.get('commandStack').undo();
 
     expect(actor.style.fontName).toBeUndefined();
-    expect(fontOf(modeler, actor).fontSize).toBe('13px');
+    expect(fontOf(modeler, actor).fontSize).toBe(DEFAULT_SIZE);
   });
 
   it('draws the Open Group example in its font: Arial 12 pt italic', async () => {
