@@ -250,6 +250,26 @@ describe('line width', () => {
     expect(lineWidthOf(modeler, assignment)).toBe('1px');
   });
 
+  it('makes the arrows of a relationship grow with its line: x1.5 at 3 px, x2 at 5 px', async () => {
+    const modeler = await openSimpleModel();
+    const assignment = modeler.get('elementRegistry').get('view-1-assignment');
+
+    /** The width of the arrow at the end of the drawn connection */
+    const arrowWidth = () => {
+      const line = modeler.get('elementRegistry').getGraphics(assignment).querySelector('.djs-visual > *');
+      const id = line.style.markerEnd.match(/url\("?#([^")]+)"?\)/)[1];
+      return parseFloat(document.getElementById(id).getAttribute('markerWidth'));
+    };
+
+    const width1 = arrowWidth();
+
+    modeler.get('modeling').updateStyle(assignment, { lineWidth: 3 });
+    expect(arrowWidth()).toBeCloseTo(width1 * 1.5);
+
+    modeler.get('modeling').updateStyle(assignment, { lineWidth: 5 });
+    expect(arrowWidth()).toBeCloseTo(width1 * 2);
+  });
+
   it('saves the line width of a shape in the exchange format and reads it again', async () => {
     const modeler = await openSimpleModel();
 
