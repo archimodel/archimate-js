@@ -4,6 +4,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## Unreleased
+
+* `DEPS`: update to `diagram-js@15.30.1` (from 12), `diagram-js-direct-editing@3.6.0`, `min-dash@5`, `min-dom@5`, `tiny-svg@4`, `object-refs@0.4`
+* `FIX`: the palette group headers write their label themselves; diagram-js 15 no longer sets the `title` attribute of palette entries
+* `FEAT`: palette entries show the tooltip of diagram-js (name and shortcut)
+
+### Breaking Changes
+
+* `NavigatedViewer` has no touch gestures any more: diagram-js 14 removed its touch module
+* `keyboard.bindTo` is no longer supported: the keyboard is bound to the canvas, which takes the focus when clicked. Shortcuts work while the canvas has the focus. Pass `keyboard: { bind: false }` to switch them off
+* Ctrl+click no longer adds to the selection; use Shift+click
+
 ## 0.3.2
 
 * `FEAT`: italic text; bold and italic are switched on and off, in the text menu too (`hasFontStyle`, `toggleFontStyle` in `StyleUtil`; `plain` when none is left)
