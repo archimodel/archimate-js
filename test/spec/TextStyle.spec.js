@@ -456,4 +456,29 @@ describe('context pad of an element', () => {
     expect(document.querySelector('.djs-popup').classList.contains('style-options')).toBe(true);
     modeler.get('popupMenu').close();
   });
+
+  it('shows Set Relation, Style, then Append Note and Remove for a relationship', async () => {
+    const modeler = await openSimpleModel();
+    const assignment = modeler.get('elementRegistry').get('view-1-assignment');
+
+    expect(rows(modeler, assignment)).toEqual([
+      [ 'set-connection' ],
+      [ 'set-style' ],
+      [ 'append.note', 'delete' ]
+    ]);
+  });
+
+  it('gives a relationship a line color and width, no fill, black by default', async () => {
+    const modeler = await openSimpleModel();
+    const assignment = modeler.get('elementRegistry').get('view-1-assignment');
+
+    expect(modeler.get('styleMenuProvider').getStyleEntries(assignment).map(entry => entry.id))
+      .toEqual([ 'line-color', 'line-width' ]);
+
+    colorEntries(modeler, 'line', assignment).find(entry => entry.id === 'line-color-ff0000').action();
+    expect(assignment.style.lineColor).toBe('#ff0000');
+
+    colorEntries(modeler, 'line', assignment).find(entry => entry.id === 'line-color-default').action();
+    expect(assignment.style.lineColor).toBe('#000000');
+  });
 });
