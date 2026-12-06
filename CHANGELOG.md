@@ -6,8 +6,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
-* `FEAT`: the font color button of the text menu opens a font color menu at the same place: a palette of 24 colors (the current one framed), and "Other..." for the color dialog of the browser (`FontColorMenuProvider`, `FONT_COLORS`). The color dialog of the browser opens next to the menu, and applies a color as soon as it is chosen (one undo step for the dialog)
-* `CHORE`: `getFontColor` and `DEFAULT_FONT_COLOR` move to `StyleUtil`
+* `FEAT`: the font color button of the text menu opens a font color menu at the same place: a palette of 24 colors (the current one framed), and "Default" for black (`ColorMenuProvider`, `PALETTE_COLORS`)
+* `FEAT`: a brush in the context pad of an element opens a style menu: Fill Color and Line Color open the same palette (with "Default" for the color of a new element of its type), Line Width opens a menu of 1 to 5 px (`StyleMenuProvider`)
+* `FEAT`: the context pad of an element shows three rows: Create Relation and Set Element Reference; Set Text and Set Style; Append Note and Remove. "Append Label" is renamed "Append Note"
+* `CHORE`: `getFontColor` and `DEFAULT_FONT_COLOR` move to `StyleUtil`, with `getStyleColor`, `getDefaultStyleColor`, `getLineWidth` and `DEFAULT_LINE_WIDTH`
 
 ### Breaking Changes
 
