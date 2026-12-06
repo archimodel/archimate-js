@@ -2,6 +2,8 @@ import { describe, it, expect } from 'vitest';
 
 import Modeler from '../../lib/Modeler';
 import { hasFontStyle, toggleFontStyle } from '../../lib/util/StyleUtil';
+import { PALETTE_COLORS } from '../../lib/features/popup-menu/ColorMenuProvider';
+import { NOTE } from '../../lib/util/ModelUtil';
 
 import { createContainer } from '../helper';
 import { validate } from '../xsd';
@@ -23,6 +25,11 @@ function fontOf(modeler, shape) {
   const text = modeler.get('elementRegistry').getGraphics(shape).querySelector('text');
   const { fontWeight, fontStyle } = window.getComputedStyle(text);
   return { fontWeight, fontStyle };
+}
+
+/** The entries of a color menu: font, fill or line */
+function colorEntries(modeler, kind, elements) {
+  return modeler.get('colorMenuProvider').getColorEntries(kind, elements);
 }
 
 /** Click an entry of the text menu of the context pad */
@@ -92,40 +99,58 @@ describe('text style', () => {
     expect(icon()).not.toContain('stroke=');
   });
 
-  it('lets the application choose the font color', async () => {
+  it('opens the font color menu at the place of the text menu', async () => {
     const modeler = await openSimpleModel();
     const actor = actorOf(modeler);
-    let asked;
+    const popupMenu = modeler.get('popupMenu');
 
-    modeler.get('eventBus').on('textMenu.fontColor', event => {
-      asked = { elements: event.elements, fontColor: event.fontColor };
-      return true;
-    });
-
+    popupMenu.open(actor, 'text-options', { x: 100, y: 100 });
     clickTextMenu(modeler, actor, 'font-color');
 
-    expect(asked).toEqual({ elements: actor, fontColor: '#000000' });
-    expect(document.querySelector('.ajs-font-color-input')).toBeNull();
+    expect(popupMenu.isOpen()).toBe(true);
+    expect(document.querySelector('.djs-popup').classList.contains('font-color-options')).toBe(true);
+    expect(document.querySelectorAll('.djs-popup [data-group="colors"] .entry')).toHaveLength(PALETTE_COLORS.length);
+    expect(document.querySelector('.djs-popup [data-id="font-color-default"]').textContent).toContain('Default');
+
+    popupMenu.close();
   });
 
-  it('opens the color dialog of the browser when no application listens', async () => {
+  it('frames the current font color in the palette', async () => {
+    const modeler = await openSimpleModel();
+    const actor = actorOf(modeler);
+    const current = () => colorEntries(modeler, 'font', actor)
+      .filter(entry => entry.className === 'ajs-color-current').map(entry => entry.id);
+
+    expect(current()).toEqual([ 'font-color-000000' ]);
+
+    modeler.get('modeling').updateStyle(actor, { fontColor: '#C00000' });
+    expect(current()).toEqual([ 'font-color-c00000' ]);
+
+    // a color out of the palette: none framed
+    modeler.get('modeling').updateStyle(actor, { fontColor: '#123456' });
+    expect(current()).toEqual([]);
+  });
+
+  it('applies a color of the palette, undoable', async () => {
     const modeler = await openSimpleModel();
     const actor = actorOf(modeler);
 
-    clickTextMenu(modeler, actor, 'font-color');
+    colorEntries(modeler, 'font', actor).find(entry => entry.id === 'font-color-0070c0').action();
 
-    const input = document.querySelector('.ajs-font-color-input');
-    expect(input.type).toBe('color');
-    expect(input.value).toBe('#000000');
-
-    input.value = '#00aa00';
-    input.dispatchEvent(new Event('change'));
-
-    expect(actor.style.fontColor).toBe('#00aa00');
-    expect(document.querySelector('.ajs-font-color-input')).toBeNull();
+    expect(actor.style.fontColor).toBe('#0070c0');
 
     modeler.get('commandStack').undo();
     expect(actor.style.fontColor).toBeUndefined();
+  });
+
+  it('sets the default font color back with Default', async () => {
+    const modeler = await openSimpleModel();
+    const actor = actorOf(modeler);
+
+    modeler.get('modeling').updateStyle(actor, { fontColor: '#C00000' });
+    colorEntries(modeler, 'font', actor).find(entry => entry.id === 'font-color-default').action();
+
+    expect(actor.style.fontColor).toBe('#000000');
   });
 
   it('draws bold and italic text', async () => {
@@ -284,5 +309,176 @@ describe('line width', () => {
 
     expect(actorOf(other).style.lineWidth).toBe(3);
     expect(lineWidthOf(other, actorOf(other))).toBe('3px');
+  });
+});
+
+describe('style menu', () => {
+
+  /** The entries of the style menu (the brush) */
+  function styleEntries(modeler, shape) {
+    return modeler.get('styleMenuProvider').getStyleEntries(shape);
+  }
+
+  it('shows the fill color, the line color and the line width', async () => {
+    const modeler = await openSimpleModel();
+    const actor = actorOf(modeler);
+
+    modeler.get('modeling').updateStyle(actor, { fillColor: '#C00000', lineColor: '#0070C0' });
+    const entries = styleEntries(modeler, actor);
+
+    expect(entries.map(entry => entry.id)).toEqual([ 'fill-color', 'line-color', 'line-width' ]);
+    expect(entries.map(entry => entry.title)).toEqual([ 'Fill Color', 'Line Color', 'Line Width' ]);
+    expect(decodeURIComponent(entries[0].imageUrl)).toContain('fill="#C00000"');
+    expect(decodeURIComponent(entries[1].imageUrl)).toContain('stroke="#0070C0" stroke-width="5"');
+  });
+
+  it('opens the fill color, line color and line width menus at its place', async () => {
+    const modeler = await openSimpleModel();
+    const actor = actorOf(modeler);
+    const popupMenu = modeler.get('popupMenu');
+
+    for (const [ id, menu ] of [
+      [ 'fill-color', 'fill-color-options' ],
+      [ 'line-color', 'line-color-options' ],
+      [ 'line-width', 'line-width-options' ]
+    ]) {
+      popupMenu.open(actor, 'style-options', { x: 100, y: 100 });
+      styleEntries(modeler, actor).find(entry => entry.id === id).action();
+
+      expect(document.querySelector('.djs-popup').classList.contains(menu)).toBe(true);
+      popupMenu.close();
+    }
+  });
+
+  it('applies a fill color and a line color of the palette, undoable', async () => {
+    const modeler = await openSimpleModel();
+    const actor = actorOf(modeler);
+
+    colorEntries(modeler, 'fill', actor).find(entry => entry.id === 'fill-color-ff0000').action();
+    colorEntries(modeler, 'line', actor).find(entry => entry.id === 'line-color-0070c0').action();
+
+    expect(actor.style.fillColor).toBe('#ff0000');
+    expect(actor.style.lineColor).toBe('#0070c0');
+
+    modeler.get('commandStack').undo();
+    expect(actor.style.lineColor).toBe('#00000066');
+  });
+
+  it('frames the current fill color, also with an alpha (#rrggbbff)', async () => {
+    const modeler = await openSimpleModel();
+    const actor = actorOf(modeler);
+    const current = kind => colorEntries(modeler, kind, actor)
+      .filter(entry => entry.className === 'ajs-color-current').map(entry => entry.id);
+
+    // the business actor of the file: #ffffb5ff
+    expect(current('fill')).toEqual([ 'fill-color-ffffb5' ]);
+
+    // a line color with transparency: none framed
+    expect(current('line')).toEqual([]);
+  });
+
+  it('sets the default fill color of the type and the default line color back', async () => {
+    const modeler = await openSimpleModel();
+    const actor = actorOf(modeler);
+    const app = modeler.get('elementRegistry').get('view-1-app');
+
+    modeler.get('modeling').updateStyle([ actor, app ], { fillColor: '#FF0000', lineColor: '#FF0000' });
+
+    colorEntries(modeler, 'fill', [ actor, app ]).find(entry => entry.id === 'fill-color-default').action();
+    colorEntries(modeler, 'line', actor).find(entry => entry.id === 'line-color-default').action();
+
+    expect(actor.style.fillColor).toBe('#FFFFB5');
+    expect(app.style.fillColor).toBe('#B5FFFF');
+    expect(actor.style.lineColor).toBe('#00000066');
+  });
+
+  it('shows the default fill color of a note: white', async () => {
+    const modeler = await openSimpleModel();
+    const note = modeler.get('elementFactory').createShape({ type: NOTE });
+    modeler.get('modeling').createShape(note, { x: 600, y: 100 }, modeler.get('canvas').getRootElement(), { attach: true });
+
+    const entry = colorEntries(modeler, 'fill', note).find(entry => entry.id === 'fill-color-default');
+    expect(decodeURIComponent(entry.imageUrl)).toContain('fill="#FFFFFF"');
+  });
+
+  it('lists the line widths from 1 to 5 px, frames the current one and applies one', async () => {
+    const modeler = await openSimpleModel();
+    const actor = actorOf(modeler);
+    const entries = () => modeler.get('styleMenuProvider').getLineWidthEntries(actor);
+
+    expect(entries().map(entry => entry.label)).toEqual([ '1 px', '2 px', '3 px', '4 px', '5 px' ]);
+    expect(entries().filter(entry => entry.className).map(entry => entry.id)).toEqual([ 'line-width-1' ]);
+
+    entries().find(entry => entry.id === 'line-width-4').action();
+
+    expect(actor.style.lineWidth).toBe(4);
+    expect(entries().filter(entry => entry.className).map(entry => entry.id)).toEqual([ 'line-width-4' ]);
+  });
+});
+
+describe('context pad of an element', () => {
+
+  /** The entries of the context pad, by row (group) */
+  function rows(modeler, element) {
+    const entries = modeler.get('contextPadProvider').getContextPadEntries(element);
+    const rows = {};
+
+    Object.keys(entries).forEach(id => {
+      (rows[entries[id].group] = rows[entries[id].group] || []).push(id);
+    });
+
+    return Object.values(rows);
+  }
+
+  it('shows Create Relation and Set Element Reference, Text and Style, Append Note and Remove', async () => {
+    const modeler = await openSimpleModel();
+
+    // a second business actor: it can refer to the actor of the file
+    const actor = modeler.get('elementFactory').createShape({ type: 'BusinessActor' });
+    modeler.get('modeling').createShape(actor, { x: 600, y: 100 }, modeler.get('canvas').getRootElement(), { attach: true });
+
+    expect(rows(modeler, actor)).toEqual([
+      [ 'connect-element', 'set-element-ref' ],
+      [ 'set-text', 'set-style' ],
+      [ 'append.note', 'delete' ]
+    ]);
+
+    const entries = modeler.get('contextPadProvider').getContextPadEntries(actor);
+    expect(entries['append.note'].title).toBe('Append Note');
+  });
+
+  it('opens the style menu with the brush', async () => {
+    const modeler = await openSimpleModel();
+    const actor = actorOf(modeler);
+
+    modeler.get('contextPadProvider').getContextPadEntries(actor)['set-style'].action.click({}, actor);
+
+    expect(document.querySelector('.djs-popup').classList.contains('style-options')).toBe(true);
+    modeler.get('popupMenu').close();
+  });
+
+  it('shows Set Relation, Style, then Append Note and Remove for a relationship', async () => {
+    const modeler = await openSimpleModel();
+    const assignment = modeler.get('elementRegistry').get('view-1-assignment');
+
+    expect(rows(modeler, assignment)).toEqual([
+      [ 'set-connection' ],
+      [ 'set-style' ],
+      [ 'append.note', 'delete' ]
+    ]);
+  });
+
+  it('gives a relationship a line color and width, no fill, black by default', async () => {
+    const modeler = await openSimpleModel();
+    const assignment = modeler.get('elementRegistry').get('view-1-assignment');
+
+    expect(modeler.get('styleMenuProvider').getStyleEntries(assignment).map(entry => entry.id))
+      .toEqual([ 'line-color', 'line-width' ]);
+
+    colorEntries(modeler, 'line', assignment).find(entry => entry.id === 'line-color-ff0000').action();
+    expect(assignment.style.lineColor).toBe('#ff0000');
+
+    colorEntries(modeler, 'line', assignment).find(entry => entry.id === 'line-color-default').action();
+    expect(assignment.style.lineColor).toBe('#000000');
   });
 });

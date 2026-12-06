@@ -94,6 +94,60 @@ display: grid;
 grid: auto-flow / 1fr 1fr 1fr;
 }
 
+/* COLOR POPUP MENUS (font, fill, line): a palette of 8 columns, then "Default" */
+
+.djs-popup.font-color-options .entry,
+.djs-popup.fill-color-options .entry,
+.djs-popup.line-color-options .entry {
+  margin: 0;
+  padding: 3px;
+}
+
+.djs-popup.font-color-options .djs-popup-group[data-group="colors"],
+.djs-popup.fill-color-options .djs-popup-group[data-group="colors"],
+.djs-popup.line-color-options .djs-popup-group[data-group="colors"] {
+  display: grid;
+  grid: auto-flow / repeat(8, 1fr);
+}
+
+.djs-popup.font-color-options .djs-popup-entry-icon,
+.djs-popup.fill-color-options .djs-popup-entry-icon,
+.djs-popup.line-color-options .djs-popup-entry-icon {
+  width: 18px;
+  height: 18px;
+}
+
+/* the current color or width: framed */
+.djs-popup .ajs-color-current .djs-popup-entry-icon,
+.djs-popup .ajs-line-width-current .djs-popup-entry-icon {
+  outline: 2px solid #3c8dbc;
+  outline-offset: 1px;
+  border-radius: 3px;
+}
+
+/* STYLE POPUP MENU (the brush): fill color, line color, line width on one row */
+
+.djs-popup.style-options .entry {
+  margin: 0;
+}
+
+.djs-popup.style-options .djs-popup-group {
+  display: grid;
+  grid: auto-flow / 1fr 1fr 1fr;
+}
+
+/* LINE WIDTH POPUP MENU: a line and its width, one by row */
+
+.djs-popup.line-width-options .entry {
+  margin: 0;
+  padding: 3px 6px;
+}
+
+.djs-popup.line-width-options .djs-popup-entry-icon {
+  width: 30px;
+  height: 18px;
+}
+
 /* General */
 button {
   border: none;

@@ -4,6 +4,21 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 0.5.0
+
+* `FEAT`: the font color button of the text menu opens a font color menu at the same place: a palette of 24 colors (the current one framed), and "Default" for black (`ColorMenuProvider`, `PALETTE_COLORS`)
+* `FEAT`: a brush in the context pad of an element opens a style menu: Fill Color and Line Color open the same palette (with "Default" for the color of a new element of its type), Line Width opens a menu of 1 to 5 px (`StyleMenuProvider`)
+* `FEAT`: the context pad of an element shows three rows: Create Relation and Set Element Reference; Set Text and Set Style; Append Note and Remove. "Append Label" is renamed "Append Note"
+* `FEAT`: the context pad of a relationship shows three rows: Set Relation; Set Style (Line Color, black by default, and Line Width); Append Note and Remove
+* `FEAT`: the context pad of several selected elements shows their common actions: Set Text, Set Style and Remove for elements; Set Style and Remove when relationships are selected. The fill color changes the elements only
+* `FIX`: several selected elements can be moved together: on the view they leave the element they were nested in, inside that element they stay nested; they cannot be dropped onto another element
+* `FIX`: a selection with relationships can be moved: the ids of the arrow markers had a `#` and a `.`, which broke the preview of the move
+* `CHORE`: `getFontColor` and `DEFAULT_FONT_COLOR` move to `StyleUtil`, with `getStyleColor`, `getDefaultStyleColor`, `getLineWidth` and `DEFAULT_LINE_WIDTH`
+
+### Breaking Changes
+
+* The `textMenu.fontColor` event (`FONT_COLOR_EVENT`) is removed: an application cannot open its own color dialog any more, the font color menu replaces it
+
 ## 0.4.2
 
 * `FIX`: a Note appended to an element from the context pad (click) is saved; it was drawn but left out of the view, so only its link was saved, without a target
