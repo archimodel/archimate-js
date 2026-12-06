@@ -10,7 +10,10 @@ export default defineConfig({
       headless: true,
       provider: playwright(),
       instances: [ { browser: 'chromium' } ],
-      screenshotFailures: false
+      screenshotFailures: false,
+
+      // a desktop window (the default is a phone): popup menus open where they are asked to
+      viewport: { width: 1280, height: 900 }
     },
 
     // the library logs a lot in development mode: keep only warnings and errors
