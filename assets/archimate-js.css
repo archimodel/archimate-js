@@ -94,6 +94,30 @@ display: grid;
 grid: auto-flow / 1fr 1fr 1fr;
 }
 
+/* FONT COLOR POPUP MENU: a palette of 8 columns, then "Other..." */
+
+.djs-popup.font-color-options .entry {
+  margin: 0;
+  padding: 3px;
+}
+
+.djs-popup.font-color-options .djs-popup-group[data-group="colors"] {
+  display: grid;
+  grid: auto-flow / repeat(8, 1fr);
+}
+
+.djs-popup.font-color-options .djs-popup-entry-icon {
+  width: 18px;
+  height: 18px;
+}
+
+/* the current color: framed */
+.djs-popup.font-color-options .ajs-font-color-current .djs-popup-entry-icon {
+  outline: 2px solid #3c8dbc;
+  outline-offset: 1px;
+  border-radius: 3px;
+}
+
 /* General */
 button {
   border: none;

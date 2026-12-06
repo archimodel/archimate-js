@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 
 import Modeler from '../../lib/Modeler';
 import { hasFontStyle, toggleFontStyle } from '../../lib/util/StyleUtil';
+import { FONT_COLORS } from '../../lib/features/popup-menu/FontColorMenuProvider';
 
 import { createContainer } from '../helper';
 import { validate } from '../xsd';
@@ -92,27 +93,57 @@ describe('text style', () => {
     expect(icon()).not.toContain('stroke=');
   });
 
-  it('lets the application choose the font color', async () => {
+  it('opens the font color menu at the place of the text menu', async () => {
     const modeler = await openSimpleModel();
     const actor = actorOf(modeler);
-    let asked;
+    const popupMenu = modeler.get('popupMenu');
 
-    modeler.get('eventBus').on('textMenu.fontColor', event => {
-      asked = { elements: event.elements, fontColor: event.fontColor };
-      return true;
-    });
-
+    popupMenu.open(actor, 'text-options', { x: 100, y: 100 });
     clickTextMenu(modeler, actor, 'font-color');
 
-    expect(asked).toEqual({ elements: actor, fontColor: '#000000' });
-    expect(document.querySelector('.ajs-font-color-input')).toBeNull();
+    expect(popupMenu.isOpen()).toBe(true);
+    expect(document.querySelector('.djs-popup').classList.contains('font-color-options')).toBe(true);
+    expect(document.querySelectorAll('.djs-popup [data-group="colors"] .entry')).toHaveLength(FONT_COLORS.length);
+    expect(document.querySelector('.djs-popup [data-id="font-color-other"]').textContent).toContain('Other...');
+
+    popupMenu.close();
   });
 
-  it('opens the color dialog of the browser when no application listens', async () => {
+  it('frames the current font color in the palette', async () => {
+    const modeler = await openSimpleModel();
+    const actor = actorOf(modeler);
+    const current = () => modeler.get('fontColorMenuProvider').getEntries(actor)
+      .filter(entry => entry.className === 'ajs-font-color-current').map(entry => entry.id);
+
+    expect(current()).toEqual([ 'font-color-000000' ]);
+
+    modeler.get('modeling').updateStyle(actor, { fontColor: '#C00000' });
+    expect(current()).toEqual([ 'font-color-c00000' ]);
+
+    // a color out of the palette: none framed
+    modeler.get('modeling').updateStyle(actor, { fontColor: '#123456' });
+    expect(current()).toEqual([]);
+  });
+
+  it('applies a color of the palette, undoable', async () => {
     const modeler = await openSimpleModel();
     const actor = actorOf(modeler);
 
-    clickTextMenu(modeler, actor, 'font-color');
+    modeler.get('fontColorMenuProvider').getEntries(actor)
+      .find(entry => entry.id === 'font-color-0070c0').action();
+
+    expect(actor.style.fontColor).toBe('#0070c0');
+
+    modeler.get('commandStack').undo();
+    expect(actor.style.fontColor).toBeUndefined();
+  });
+
+  it('opens the color dialog of the browser with Other...', async () => {
+    const modeler = await openSimpleModel();
+    const actor = actorOf(modeler);
+
+    modeler.get('fontColorMenuProvider').getEntries(actor)
+      .find(entry => entry.id === 'font-color-other').action();
 
     const input = document.querySelector('.ajs-font-color-input');
     expect(input.type).toBe('color');

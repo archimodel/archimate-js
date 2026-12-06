@@ -4,6 +4,15 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## Unreleased
+
+* `FEAT`: the font color button of the text menu opens a font color menu at the same place: a palette of 24 colors (the current one framed), and "Other..." for the color dialog of the browser (`FontColorMenuProvider`, `FONT_COLORS`)
+* `CHORE`: `getFontColor` and `DEFAULT_FONT_COLOR` move to `StyleUtil`
+
+### Breaking Changes
+
+* The `textMenu.fontColor` event (`FONT_COLOR_EVENT`) is removed: an application cannot open its own color dialog any more, the font color menu replaces it
+
 ## 0.4.2
 
 * `FIX`: a Note appended to an element from the context pad (click) is saved; it was drawn but left out of the view, so only its link was saved, without a target
