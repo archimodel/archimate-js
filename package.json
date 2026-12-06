@@ -1,6 +1,6 @@
 {
   "name": "archimate-js",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "An ArchiMate diagrams modeler builds on diagram-js modeler engine from bpmn.io project",
   "author": {
     "name": "Vincent Boulet"
@@ -42,7 +42,7 @@
     "ids": "^1.0.0",
     "inherits": "^2.0.4",
     "inherits-browser": "^0.1.0",
-    "mathjs": "^13.2.0",
+    "mathjs": "^15.3.0",
     "min-dash": "^5.1.0",
     "min-dom": "^5.3.0",
     "moddle": "^5.0.2",
