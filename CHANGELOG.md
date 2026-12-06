@@ -4,7 +4,7 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## Unreleased
+## 0.5.0
 
 * `FEAT`: the font color button of the text menu opens a font color menu at the same place: a palette of 24 colors (the current one framed), and "Default" for black (`ColorMenuProvider`, `PALETTE_COLORS`)
 * `FEAT`: a brush in the context pad of an element opens a style menu: Fill Color and Line Color open the same palette (with "Default" for the color of a new element of its type), Line Width opens a menu of 1 to 5 px (`StyleMenuProvider`)
