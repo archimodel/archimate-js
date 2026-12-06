@@ -4,6 +4,10 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## Unreleased
+
+* `DEPS`: update to `mathjs@15.3.0` (from 13), which fixes a high-severity advisory reported by `npm audit`
+
 ## 0.4.0
 
 * `DEPS`: update to `diagram-js@15.30.1` (from 12), `diagram-js-direct-editing@3.6.0`, `min-dash@5`, `min-dom@5`, `tiny-svg@4`, `object-refs@0.4`
