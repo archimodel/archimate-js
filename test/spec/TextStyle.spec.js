@@ -138,7 +138,7 @@ describe('text style', () => {
     expect(actor.style.fontColor).toBeUndefined();
   });
 
-  it('opens the color dialog of the browser with Other...', async () => {
+  it('opens the color dialog of the browser with Other..., its field on screen', async () => {
     const modeler = await openSimpleModel();
     const actor = actorOf(modeler);
 
@@ -149,14 +149,81 @@ describe('text style', () => {
     expect(input.type).toBe('color');
     expect(input.value).toBe('#000000');
 
-    input.value = '#00aa00';
-    input.dispatchEvent(new Event('change'));
+    // Safari shows its dialog next to the field: the field is in the window
+    const rect = input.getBoundingClientRect();
+    expect(rect.top).toBeGreaterThanOrEqual(0);
+    expect(rect.bottom).toBeLessThanOrEqual(window.innerHeight);
+    expect(rect.left).toBeGreaterThanOrEqual(0);
+    expect(rect.right).toBeLessThanOrEqual(window.innerWidth);
 
+    modeler.get('fontColorMenuProvider').closeColorDialog();
+  });
+
+  it('applies a color of the browser dialog as soon as it is chosen, one undo for the dialog', async () => {
+    const modeler = await openSimpleModel();
+    const actor = actorOf(modeler);
+    const commandStack = modeler.get('commandStack');
+
+    modeler.get('fontColorMenuProvider').getEntries(actor)
+      .find(entry => entry.id === 'font-color-other').action();
+
+    const input = document.querySelector('.ajs-font-color-input');
+    const choose = (color, event) => {
+      input.value = color;
+      input.dispatchEvent(new Event(event));
+    };
+
+    // on macOS, input while the dialog is open, change when it is closed
+    choose('#00aa00', 'input');
     expect(actor.style.fontColor).toBe('#00aa00');
+
+    choose('#0000aa', 'input');
+    expect(actor.style.fontColor).toBe('#0000aa');
+
+    choose('#0000aa', 'change');
+    expect(actor.style.fontColor).toBe('#0000aa');
     expect(document.querySelector('.ajs-font-color-input')).toBeNull();
 
-    modeler.get('commandStack').undo();
+    commandStack.undo();
     expect(actor.style.fontColor).toBeUndefined();
+  });
+
+  it('applies the color of a browser dialog with change only (other systems)', async () => {
+    const modeler = await openSimpleModel();
+    const actor = actorOf(modeler);
+
+    modeler.get('fontColorMenuProvider').getEntries(actor)
+      .find(entry => entry.id === 'font-color-other').action();
+
+    const input = document.querySelector('.ajs-font-color-input');
+    input.value = '#aa0000';
+    input.dispatchEvent(new Event('change'));
+
+    expect(actor.style.fontColor).toBe('#aa0000');
+    expect(document.querySelector('.ajs-font-color-input')).toBeNull();
+  });
+
+  it('keeps a command made while the browser dialog is open', async () => {
+    const modeler = await openSimpleModel();
+    const actor = actorOf(modeler);
+
+    modeler.get('fontColorMenuProvider').getEntries(actor)
+      .find(entry => entry.id === 'font-color-other').action();
+
+    const input = document.querySelector('.ajs-font-color-input');
+    input.value = '#00aa00';
+    input.dispatchEvent(new Event('input'));
+
+    // another change between two colors: not undone by the next color
+    clickTextMenu(modeler, actor, 'text-bold');
+
+    input.value = '#0000aa';
+    input.dispatchEvent(new Event('input'));
+
+    expect(actor.style.fontStyle).toBe('bold');
+    expect(actor.style.fontColor).toBe('#0000aa');
+
+    modeler.get('fontColorMenuProvider').closeColorDialog();
   });
 
   it('draws bold and italic text', async () => {

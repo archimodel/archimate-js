@@ -6,7 +6,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
-* `FEAT`: the font color button of the text menu opens a font color menu at the same place: a palette of 24 colors (the current one framed), and "Other..." for the color dialog of the browser (`FontColorMenuProvider`, `FONT_COLORS`)
+* `FEAT`: the font color button of the text menu opens a font color menu at the same place: a palette of 24 colors (the current one framed), and "Other..." for the color dialog of the browser (`FontColorMenuProvider`, `FONT_COLORS`). The color dialog of the browser opens next to the menu, and applies a color as soon as it is chosen (one undo step for the dialog)
 * `CHORE`: `getFontColor` and `DEFAULT_FONT_COLOR` move to `StyleUtil`
 
 ### Breaking Changes
