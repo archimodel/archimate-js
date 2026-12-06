@@ -4,7 +4,7 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## Unreleased
+## 0.4.2
 
 * `FIX`: a Note appended to an element from the context pad (click) is saved; it was drawn but left out of the view, so only its link was saved, without a target
 * `FIX`: popup menus (relationship type after a connection, text menu, element reference) open next to their element; diagram-js places them in page coordinates
