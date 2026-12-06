@@ -166,4 +166,70 @@ describe('Modeler', () => {
     const { xml: savedAgain } = await other.saveXML({ format: true });
     expect(savedAgain).toBe(xml);
   });
+
+  describe('append a Note from the context pad', () => {
+
+    function viewNodes(modeler) {
+      return modeler.get('canvas').getRootElement().businessObject.node;
+    }
+
+    function append(modeler, source) {
+      const shape = modeler.get('elementFactory').createShape({ type: 'Label' });
+      return modeler.get('autoPlace').append(source, shape);
+    }
+
+    /** A mouse event at the given point of the canvas */
+    function canvasEvent(modeler, point) {
+      const rect = modeler.get('canvas').getContainer().getBoundingClientRect();
+      return new MouseEvent('mousemove', { clientX: rect.left + point.x, clientY: rect.top + point.y });
+    }
+
+    async function reopen(modeler) {
+      const { xml } = await modeler.saveXML({ format: true });
+      expect(await validate(xml)).toEqual([]);
+
+      const other = new Modeler({ container: createContainer() });
+      await other.importXML(xml);
+      return drawnElements(other).map(element => element.type).sort();
+    }
+
+    it('saves a Note appended by a click', async () => {
+      const modeler = await newModeler();
+      const actor = addShape(modeler, 'BusinessActor', { x: 100, y: 100 });
+
+      const note = append(modeler, actor);
+
+      expect(viewNodes(modeler)).toContain(note.businessObject);
+      expect(await reopen(modeler)).toEqual([ 'BusinessActor', 'Label', 'Line' ]);
+    });
+
+    it('saves a Note appended by a drag', async () => {
+      const modeler = await newModeler();
+      const actor = addShape(modeler, 'BusinessActor', { x: 100, y: 100 });
+      const canvas = modeler.get('canvas'), dragging = modeler.get('dragging');
+      const root = canvas.getRootElement();
+      dragging.setOptions({ manual: true });
+
+      const note = modeler.get('elementFactory').createShape({ type: 'Label' });
+      modeler.get('create').start(canvasEvent(modeler, { x: 100, y: 100 }), note, { source: actor });
+      dragging.hover({ element: root, gfx: canvas.getGraphics(root) });
+      dragging.move(canvasEvent(modeler, { x: 400, y: 300 }));
+      dragging.end();
+
+      expect(viewNodes(modeler)).toContain(note.businessObject);
+      expect(await reopen(modeler)).toEqual([ 'BusinessActor', 'Label', 'Line' ]);
+    });
+
+    it('removes the appended Note from the view on undo', async () => {
+      const modeler = await newModeler();
+      const actor = addShape(modeler, 'BusinessActor', { x: 100, y: 100 });
+      const note = append(modeler, actor);
+
+      modeler.get('commandStack').undo();
+      expect(viewNodes(modeler)).not.toContain(note.businessObject);
+
+      modeler.get('commandStack').redo();
+      expect(viewNodes(modeler)).toContain(note.businessObject);
+    });
+  });
 });
