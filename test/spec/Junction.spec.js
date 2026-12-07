@@ -75,7 +75,7 @@ describe('junction', () => {
   it('is inserted at the end of a relationship: A -> junction -> B', async () => {
     const { modeler, model, actor, role, assignment, junction, newConnection } = await insertJunction();
 
-    expect(junction.type).toBe('AndJunction');
+    expect(junction.type).toBe('OrJunction');
     expect(modeler.get('selection').get()).toEqual([ junction ]);
 
     // the relationship keeps its identifier and goes to the junction
@@ -94,7 +94,7 @@ describe('junction', () => {
 
     // the junction is an element of the model and a node of the view
     expect(getElements(model)).toContain(junction.businessObject.elementRef);
-    expect(junction.businessObject.elementRef.$type).toBe('archimate:AndJunction');
+    expect(junction.businessObject.elementRef.$type).toBe('archimate:OrJunction');
     expect(junction.businessObject.$parent.id).toBe('view-1');
     expect(getRelationships(model).length).toBe(3);
 
@@ -109,13 +109,13 @@ describe('junction', () => {
 
     const { xml } = await modeler.saveXML({ format: true });
 
-    expect(xml).toContain('xsi:type="AndJunction"');
+    expect(xml).toContain('xsi:type="OrJunction"');
     expect(await validate(xml)).toEqual([]);
 
     const reopened = await openSimpleModel(xml);
     const junction = junctions(reopened.registry)[0];
 
-    expect(junction.type).toBe('AndJunction');
+    expect(junction.type).toBe('OrJunction');
     expect(junction.incoming.map(connection => connection.source)).toEqual([ reopened.actor ]);
     expect(junction.outgoing.map(connection => connection.target)).toEqual([ reopened.role ]);
     expect(junction.outgoing[0].type).toBe('Assignment');
@@ -126,11 +126,11 @@ describe('junction', () => {
 
     const fill = () => getComputedStyle(modeler.get('elementRegistry').getGraphics(junction).querySelector('circle')).fill;
 
-    expect(fill()).toBe('rgb(0, 0, 0)');
-
-    modeler.get('modeling').replaceJunctionType(junction, 'OrJunction');
-
     expect(fill()).toBe('rgb(255, 255, 255)');
+
+    modeler.get('modeling').replaceJunctionType(junction, 'AndJunction');
+
+    expect(fill()).toBe('rgb(0, 0, 0)');
   });
 
   it('insertion is undone and redone in one step', async () => {
@@ -144,7 +144,7 @@ describe('junction', () => {
     expect(assignment.businessObject.target).toBe(role.businessObject);
     expect(assignment.businessObject.relationshipRef.target.id).toBe('role');
     expect(getRelationships(model).map(relationship => relationship.id)).toEqual([ 'assignment', 'serving' ]);
-    expect(getElements(model).some(element => element.$type === 'archimate:AndJunction')).toBe(false);
+    expect(getElements(model).some(element => /Junction$/.test(element.$type))).toBe(false);
 
     modeler.get('commandStack').redo();
 
@@ -162,12 +162,23 @@ describe('junction', () => {
     expect(entries['connect-element'].className).toBe('archimate-relation-multi');
   });
 
-  it('is not offered on a relationship that already has a junction', async () => {
-    const { modeler, assignment, newConnection } = await insertJunction();
+  it('is offered on every relationship, also on a relationship of a junction', async () => {
+    const { modeler, modeling, assignment, newConnection, junction } = await insertJunction();
 
-    // no type to choose: no Set Relation either
-    expect(rows(modeler, assignment)).toEqual([ [ 'set-style' ], [ 'append.note', 'delete' ] ]);
-    expect(rows(modeler, newConnection)).toEqual([ [ 'set-style' ], [ 'append.note', 'delete' ] ]);
+    // no type to choose: no Set Relation
+    expect(rows(modeler, assignment)).toEqual([ [ 'insert-junction' ], [ 'set-style' ], [ 'append.note', 'delete' ] ]);
+    expect(rows(modeler, newConnection)).toEqual([ [ 'insert-junction' ], [ 'set-style' ], [ 'append.note', 'delete' ] ]);
+
+    // A -> junction becomes A -> new junction -> junction
+    const second = modeling.insertJunction(assignment);
+
+    expect(assignment.target).toBe(second);
+    expect(second.outgoing[0].target).toBe(junction);
+    expect(second.outgoing[0].type).toBe('Assignment');
+    expect(second.outgoing[0].businessObject.relationshipRef.target).toBe(junction.businessObject.elementRef);
+
+    const { xml } = await modeler.saveXML({ format: true });
+    expect(await validate(xml)).toEqual([]);
   });
 
   it('gives its relationships no other type to choose (Set Relation)', async () => {
@@ -204,30 +215,38 @@ describe('junction', () => {
     expect(rules.allowed('connection.create', { source: app, target: junction })).toBe(false);
   });
 
-  it('connects to a note with a line, not to another junction', async () => {
+  it('connects to a note with a line, to a junction of the same type, not to a relationship', async () => {
     const { modeler, modeling, root, junction, assignment } = await insertJunction();
     const factory = modeler.get('elementFactory');
 
     const note = modeling.createShape(factory.createShape({ type: 'Label' }), { x: 400, y: 300 }, root, { attach: true });
     expect(modeler.get('rules').allowed('connection.create', { source: junction, target: note })).toEqual({ type: 'Line' });
 
+    // Serving: not the type of the junction (Assignment)
     const other = modeling.insertJunction(modeler.get('elementRegistry').get('view-1-serving'));
     expect(modeler.get('rules').allowed('connection.create', { source: junction, target: other })).toBe(false);
+
+    const same = modeling.insertJunction(junction.outgoing[0]);
+    expect(modeler.get('rules').allowed('connection.create', { source: same, target: junction })).toEqual({ type: 'Assignment' });
+
+    // an association to a relationship only
     expect(modeler.get('rules').allowed('connection.create', { source: junction, target: assignment })).toBe(false);
   });
 
-  it('switches from And to Or at each click on the gear, without a menu', async () => {
+  it('is an Or junction, switches to And and back at each click on the gear, without a menu', async () => {
     const { modeler, model, junction, assignment, newConnection } = await insertJunction();
     const identifier = junction.businessObject.elementRef.id;
     const gear = () => modeler.get('contextPadProvider').getContextPadEntries(junction)['set-junction'].action.click({}, junction);
+
+    expect(junction.type).toBe('OrJunction');
 
     gear();
 
     expect(modeler.get('popupMenu').isOpen()).toBe(false);
 
     const element = junction.businessObject.elementRef;
-    expect(junction.type).toBe('OrJunction');
-    expect(element.$type).toBe('archimate:OrJunction');
+    expect(junction.type).toBe('AndJunction');
+    expect(element.$type).toBe('archimate:AndJunction');
     expect(element.id).toBe(identifier);
     expect(getElements(model)).toContain(element);
     expect(getElements(model).filter(e => e.id === identifier).length).toBe(1);
@@ -235,21 +254,23 @@ describe('junction', () => {
     expect(newConnection.businessObject.relationshipRef.source).toBe(element);
 
     const { xml } = await modeler.saveXML({ format: true });
-    expect(xml).toContain('xsi:type="OrJunction"');
+    expect(xml).toContain('xsi:type="AndJunction"');
     expect(await validate(xml)).toEqual([]);
 
     gear();
 
-    expect(junction.type).toBe('AndJunction');
-    expect(junction.businessObject.elementRef.$type).toBe('archimate:AndJunction');
+    expect(junction.type).toBe('OrJunction');
+    expect(junction.businessObject.elementRef.$type).toBe('archimate:OrJunction');
     expect(assignment.businessObject.relationshipRef.target).toBe(junction.businessObject.elementRef);
 
     modeler.get('commandStack').undo();
-    expect(junction.type).toBe('OrJunction');
+    expect(junction.type).toBe('AndJunction');
   });
 
   it('And: the brush opens the color menu of the disc', async () => {
     const { modeler, junction } = await insertJunction();
+
+    modeler.get('modeling').replaceJunctionType(junction, 'AndJunction');
 
     modeler.get('contextPadProvider').getContextPadEntries(junction)['set-style'].action.click({}, junction);
 
@@ -271,7 +292,6 @@ describe('junction', () => {
   it('Or: the brush opens the style menu of a relationship, line color and width', async () => {
     const { modeler, junction } = await insertJunction();
 
-    modeler.get('modeling').replaceJunctionType(junction, 'OrJunction');
     modeler.get('contextPadProvider').getContextPadEntries(junction)['set-style'].action.click({}, junction);
 
     expect(document.querySelector('.djs-popup').classList.contains('style-options')).toBe(true);
