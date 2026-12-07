@@ -136,12 +136,6 @@ grid: auto-flow / 1fr 1fr 1fr;
   grid: auto-flow / 1fr 1fr 1fr;
 }
 
-/* JUNCTION POPUP MENU (the gear of a junction): the other junction type */
-
-.djs-popup.archimate-junction .djs-popup-entry-icon {
-  margin-right: 6px;
-}
-
 /* LINE WIDTH POPUP MENU: a line and its width, one by row */
 
 .djs-popup.line-width-options .entry {

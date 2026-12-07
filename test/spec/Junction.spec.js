@@ -153,10 +153,10 @@ describe('junction', () => {
     expect(getRelationships(model).length).toBe(3);
   });
 
-  it('has Create Relation and the gear, then Remove, in its context pad', async () => {
+  it('has Create Relation and the gear, Set Style, then Remove, in its context pad', async () => {
     const { modeler, junction } = await insertJunction();
 
-    expect(rows(modeler, junction)).toEqual([ [ 'connect-element', 'set-junction' ], [ 'delete' ] ]);
+    expect(rows(modeler, junction)).toEqual([ [ 'connect-element', 'set-junction' ], [ 'set-style' ], [ 'delete' ] ]);
 
     const entries = modeler.get('contextPadProvider').getContextPadEntries(junction);
     expect(entries['connect-element'].className).toBe('archimate-relation-multi');
@@ -216,15 +216,14 @@ describe('junction', () => {
     expect(modeler.get('rules').allowed('connection.create', { source: junction, target: assignment })).toBe(false);
   });
 
-  it('switches from And to Or with the gear, and back', async () => {
+  it('switches from And to Or at each click on the gear, without a menu', async () => {
     const { modeler, model, junction, assignment, newConnection } = await insertJunction();
     const identifier = junction.businessObject.elementRef.id;
+    const gear = () => modeler.get('contextPadProvider').getContextPadEntries(junction)['set-junction'].action.click({}, junction);
 
-    const entries = modeler.get('junctionMenuProvider').getPopupMenuEntries(junction);
-    expect(Object.keys(entries)).toEqual([ 'replace-junction' ]);
-    expect(entries['replace-junction'].className).toBe('archimate-relation-or-junction');
+    gear();
 
-    entries['replace-junction'].action();
+    expect(modeler.get('popupMenu').isOpen()).toBe(false);
 
     const element = junction.businessObject.elementRef;
     expect(junction.type).toBe('OrJunction');
@@ -235,27 +234,57 @@ describe('junction', () => {
     expect(assignment.businessObject.relationshipRef.target).toBe(element);
     expect(newConnection.businessObject.relationshipRef.source).toBe(element);
 
-    expect(modeler.get('junctionMenuProvider').getPopupMenuEntries(junction)['replace-junction'].className)
-      .toBe('archimate-relation-and-junction');
-
     const { xml } = await modeler.saveXML({ format: true });
     expect(xml).toContain('xsi:type="OrJunction"');
     expect(await validate(xml)).toEqual([]);
 
-    modeler.get('commandStack').undo();
+    gear();
 
     expect(junction.type).toBe('AndJunction');
     expect(junction.businessObject.elementRef.$type).toBe('archimate:AndJunction');
     expect(assignment.businessObject.relationshipRef.target).toBe(junction.businessObject.elementRef);
+
+    modeler.get('commandStack').undo();
+    expect(junction.type).toBe('OrJunction');
   });
 
-  it('opens the gear menu', async () => {
+  it('And: the brush opens the color menu of the disc', async () => {
     const { modeler, junction } = await insertJunction();
 
-    modeler.get('contextPadProvider').getContextPadEntries(junction)['set-junction'].action.click({}, junction);
+    modeler.get('contextPadProvider').getContextPadEntries(junction)['set-style'].action.click({}, junction);
 
-    expect(document.querySelector('.djs-popup').classList.contains('archimate-junction')).toBe(true);
+    expect(document.querySelector('.djs-popup').classList.contains('line-color-options')).toBe(true);
     modeler.get('popupMenu').close();
+
+    const entries = modeler.get('colorMenuProvider').getColorEntries('line', junction);
+    entries.find(entry => entry.id === 'line-color-c00000').action();
+
+    const fill = () => getComputedStyle(modeler.get('elementRegistry').getGraphics(junction).querySelector('circle')).fill;
+    expect(junction.style.lineColor).toBe('#c00000');
+    expect(fill()).toBe('rgb(192, 0, 0)');
+
+    // Default: black, as a relationship
+    modeler.get('colorMenuProvider').getColorEntries('line', junction).find(entry => entry.id === 'line-color-default').action();
+    expect(fill()).toBe('rgb(0, 0, 0)');
+  });
+
+  it('Or: the brush opens the style menu of a relationship, line color and width', async () => {
+    const { modeler, junction } = await insertJunction();
+
+    modeler.get('modeling').replaceJunctionType(junction, 'OrJunction');
+    modeler.get('contextPadProvider').getContextPadEntries(junction)['set-style'].action.click({}, junction);
+
+    expect(document.querySelector('.djs-popup').classList.contains('style-options')).toBe(true);
+    modeler.get('popupMenu').close();
+
+    expect(modeler.get('styleMenuProvider').getStyleEntries(junction).map(entry => entry.id))
+      .toEqual([ 'line-color', 'line-width' ]);
+
+    modeler.get('styleMenuProvider').getLineWidthEntries(junction).find(entry => entry.id === 'line-width-3').action();
+
+    const circle = modeler.get('elementRegistry').getGraphics(junction).querySelector('circle');
+    expect(getComputedStyle(circle).strokeWidth).toBe('3px');
+    expect(getComputedStyle(circle).fill).toBe('rgb(255, 255, 255)');
   });
 
   it('stays while it has a relationship, is removed with its last one', async () => {
