@@ -153,13 +153,28 @@ describe('junction', () => {
     expect(getRelationships(model).length).toBe(3);
   });
 
-  it('has Create Relation and the gear, Set Style, then Remove, in its context pad', async () => {
+  it('has Create Relation and the gear, Set Style, then Append Note and Remove, in its context pad', async () => {
     const { modeler, junction } = await insertJunction();
 
-    expect(rows(modeler, junction)).toEqual([ [ 'connect-element', 'set-junction' ], [ 'set-style' ], [ 'delete' ] ]);
+    expect(rows(modeler, junction)).toEqual([ [ 'connect-element', 'set-junction' ], [ 'set-style' ], [ 'append.note', 'delete' ] ]);
 
     const entries = modeler.get('contextPadProvider').getContextPadEntries(junction);
     expect(entries['connect-element'].className).toBe('archimate-relation-multi');
+    expect(entries['append.note'].title).toBe('Append Note');
+  });
+
+  it('appends a note, joined to the junction by a line', async () => {
+    const { modeler, registry, junction } = await insertJunction();
+
+    modeler.get('contextPadProvider').getContextPadEntries(junction)['append.note'].action.click({}, junction);
+
+    const note = registry.filter(element => element.type === 'Label')[0];
+    expect(note).toBeDefined();
+    expect(junction.outgoing.some(connection => connection.type === 'Line' && connection.target === note)).toBe(true);
+
+    // a line is not a relationship: the junction stays with its relationships only
+    const { xml } = await modeler.saveXML({ format: true });
+    expect(await validate(xml)).toEqual([]);
   });
 
   it('is offered on every relationship, also on a relationship of a junction', async () => {
