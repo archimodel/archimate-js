@@ -32,4 +32,22 @@
         </xs:annotation>
     </xs:attribute>
 
+    <xs:attribute name="showLabel" type="xs:boolean">
+        <xs:annotation>
+            <xs:documentation>Whether a connection or a junction shows its label (its name by default): true when absent.</xs:documentation>
+        </xs:annotation>
+    </xs:attribute>
+
+    <xs:attribute name="strengthX" type="xs:integer">
+        <xs:annotation>
+            <xs:documentation>Horizontal middle of the strength of the connection of an Influence relationship, moved by the user.</xs:documentation>
+        </xs:annotation>
+    </xs:attribute>
+
+    <xs:attribute name="strengthY" type="xs:integer">
+        <xs:annotation>
+            <xs:documentation>Vertical middle of the strength of the connection of an Influence relationship, moved by the user.</xs:documentation>
+        </xs:annotation>
+    </xs:attribute>
+
 </xs:schema>

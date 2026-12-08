@@ -23,6 +23,11 @@
           "name": "labelY",
           "isAttr": true,
           "type": "Integer"
+        },
+        {
+          "name": "showLabel",
+          "isAttr": true,
+          "type": "Boolean"
         }
       ]
     },
@@ -39,6 +44,21 @@
         },
         {
           "name": "labelY",
+          "isAttr": true,
+          "type": "Integer"
+        },
+        {
+          "name": "showLabel",
+          "isAttr": true,
+          "type": "Boolean"
+        },
+        {
+          "name": "strengthX",
+          "isAttr": true,
+          "type": "Integer"
+        },
+        {
+          "name": "strengthY",
           "isAttr": true,
           "type": "Integer"
         }
