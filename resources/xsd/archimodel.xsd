@@ -1,13 +1,25 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
   ArchiModel extension attributes for the ArchiMate Model Exchange File Format.
-  The exchange format allows attributes from other namespaces on view nodes
+  The exchange format allows attributes from other namespaces on the model, view nodes
   and connections (xs:anyAttribute namespace="##other" processContents="strict"),
   so each of them must be declared here.
 -->
 <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
            targetNamespace="https://archimodel.net/xsd/1.0/"
            version="1.0">
+
+    <xs:attribute name="unusedConcepts">
+        <xs:annotation>
+            <xs:documentation>On the model: what happens to the elements and relationships no view shows any more, after a node or a connection is removed. "remove" or "keep" without asking; absent: the user is asked.</xs:documentation>
+        </xs:annotation>
+        <xs:simpleType>
+            <xs:restriction base="xs:token">
+                <xs:enumeration value="remove"/>
+                <xs:enumeration value="keep"/>
+            </xs:restriction>
+        </xs:simpleType>
+    </xs:attribute>
 
     <xs:attribute name="textAlign">
         <xs:annotation>
@@ -29,6 +41,24 @@
     <xs:attribute name="labelY" type="xs:integer">
         <xs:annotation>
             <xs:documentation>Vertical middle of the label (the name) of a connection or of a junction, moved by the user.</xs:documentation>
+        </xs:annotation>
+    </xs:attribute>
+
+    <xs:attribute name="showLabel" type="xs:boolean">
+        <xs:annotation>
+            <xs:documentation>Whether a connection or a junction shows its label (its name by default): true when absent.</xs:documentation>
+        </xs:annotation>
+    </xs:attribute>
+
+    <xs:attribute name="strengthX" type="xs:integer">
+        <xs:annotation>
+            <xs:documentation>Horizontal middle of the strength of the connection of an Influence relationship, moved by the user.</xs:documentation>
+        </xs:annotation>
+    </xs:attribute>
+
+    <xs:attribute name="strengthY" type="xs:integer">
+        <xs:annotation>
+            <xs:documentation>Vertical middle of the strength of the connection of an Influence relationship, moved by the user.</xs:documentation>
         </xs:annotation>
     </xs:attribute>
 

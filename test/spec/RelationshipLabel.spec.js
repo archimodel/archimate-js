@@ -138,7 +138,7 @@ describe('relationship name', () => {
     expect(registry.get(label.id)).toBeUndefined();
   });
 
-  it('has its font: T in the context pad, bold, italic and color only', async () => {
+  it('has its font: T in the context pad, bold, italic, color and the eye only', async () => {
     const { modeler, registry, modeling, assignment } = await open();
 
     modeling.updateLabel(assignment, 'plays');
@@ -152,7 +152,7 @@ describe('relationship name', () => {
     expect(menu.isOpen()).toBe(true);
 
     const ids = modeler.get('textMenuProvider').getEntries([ assignment ]).map(entry => entry.id);
-    expect(ids).toEqual([ 'text-bold', 'text-italic', 'font-color' ]);
+    expect(ids).toEqual([ 'text-bold', 'text-italic', 'font-color', 'toggle-label' ]);
     menu.close();
 
     const width = assignment.label.width;

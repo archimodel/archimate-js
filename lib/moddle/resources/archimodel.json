@@ -2,7 +2,23 @@
   "name": "ArchiModel extensions",
   "uri": "https://archimodel.net/xsd/1.0/",
   "prefix": "am",
+  "xml": {
+    "tagAlias": "lowerCase"
+  },
   "types": [
+    {
+      "name": "ModelExtension",
+      "extends": [
+        "archimate:Model"
+      ],
+      "properties": [
+        {
+          "name": "unusedConcepts",
+          "isAttr": true,
+          "type": "String"
+        }
+      ]
+    },
     {
       "name": "NodeExtension",
       "extends": [
@@ -23,6 +39,11 @@
           "name": "labelY",
           "isAttr": true,
           "type": "Integer"
+        },
+        {
+          "name": "showLabel",
+          "isAttr": true,
+          "type": "Boolean"
         }
       ]
     },
@@ -39,6 +60,21 @@
         },
         {
           "name": "labelY",
+          "isAttr": true,
+          "type": "Integer"
+        },
+        {
+          "name": "showLabel",
+          "isAttr": true,
+          "type": "Boolean"
+        },
+        {
+          "name": "strengthX",
+          "isAttr": true,
+          "type": "Integer"
+        },
+        {
+          "name": "strengthY",
           "isAttr": true,
           "type": "Integer"
         }

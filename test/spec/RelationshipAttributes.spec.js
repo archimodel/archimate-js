@@ -203,7 +203,9 @@ describe('Strength (Influence)', () => {
 
     const input = panel.querySelector('input');
     expect(document.activeElement).toBe(input);
-    expect([ ...panel.querySelectorAll('datalist option') ].map(option => option.value)).toContain('++');
+    // no list: the suggested strengths are shown in the empty field
+    expect(panel.querySelector('datalist')).toBeNull();
+    expect(input.placeholder).toBe('+, ++, -, --, 0 to 10, other...');
 
     input.value = ' ++ ';
     input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
