@@ -93,8 +93,11 @@ describe('several elements', () => {
 
     expect(drag(modeler, [ systemSoftware, actor ], { x: 500, y: 200 }, root)).toBe(true);
 
-    expect(systemSoftware.host).toBeFalsy();
+    // the view, as for the nodes read from the XML
+    expect(systemSoftware.host).toBe(root);
     expect(node.attachers).not.toContain(systemSoftware);
+    expect(root.businessObject.node).toContain(systemSoftware.businessObject);
+    expect(node.businessObject.node || []).not.toContain(systemSoftware.businessObject);
   });
 
   it('cannot be dropped onto another element', async () => {

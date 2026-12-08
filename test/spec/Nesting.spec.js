@@ -174,6 +174,57 @@ describe('nesting', () => {
     expect(getRelationships(model).map(r => r.identifier)).toEqual([ 'serving' ]);
   });
 
+  it('a connexion drawn between the container and its nested node stays, without error', async () => {
+    const opened = await open(withoutAssignment);
+    const { modeler, modeling, popupMenu, commandStack, model, actor, role } = opened;
+
+    nestRole(opened);
+    await nextTick();
+    popupMenu.close();
+
+    const connection = modeling.connect(actor, role, { type: 'Assignment' });
+    expect(connection.parent).toBeTruthy();
+    expect(actor.parent.businessObject.node).toContain(actor.businessObject);
+    expect(getRelationships(model).find(r => r.type === 'Assignment')).toBeTruthy();
+
+    // moving the container does not remove it either
+    modeling.moveElements([ actor ], { x: 0, y: 50 });
+    expect(connection.parent).toBeTruthy();
+    expect(actor.parent.businessObject.node).toContain(actor.businessObject);
+
+    await save(modeler);
+
+    commandStack.undo();
+    commandStack.undo();
+    expect(connection.parent).toBeFalsy();
+  });
+
+  it('nodes moved together, or without a target (keyboard), stay in the view', async () => {
+    const { modeler, modeling, actor, role } = await open();
+    const view = actor.parent;
+    const nodes = () => view.businessObject.node.map(node => node.identifier);
+
+    modeling.moveElements([ actor, role ], { x: 10, y: 10 }, view);
+    modeling.moveElements([ actor ], { x: 10, y: 10 });
+    expect(nodes()).toContain('view-1-actor');
+    expect(nodes()).toContain('view-1-role');
+
+    await save(modeler);
+  });
+
+  it('a container moved without a target keeps its nested node', async () => {
+    const opened = await open();
+    const { modeler, modeling, actor, role } = opened;
+
+    nestRole(opened);
+    modeling.moveElements([ actor ], { x: 0, y: 50 });
+
+    expect(actor.parent.businessObject.node).toContain(actor.businessObject);
+    expect(actor.businessObject.node).toContain(role.businessObject);
+
+    await save(modeler);
+  });
+
   it('specialization goes from the nested element to the outer one', async () => {
     const { registry } = await open();
 
