@@ -225,6 +225,41 @@ describe('nesting', () => {
     await save(modeler);
   });
 
+  it('out, in and out again: one connexion, of the same relationship', async () => {
+    const opened = await open(withoutAssignment);
+    const { modeler, modeling, commandStack, model, actor, role } = opened;
+    const view = actor.parent;
+
+    const assignments = () => getRelationships(model).filter(r => r.type === 'Assignment');
+    const connexions = () => [ ...role.incoming, ...role.outgoing ];
+
+    nestRole(opened);
+    await nextTick();
+    document.querySelector('.djs-popup .entry[data-id="nesting-assignment"]').click();
+
+    const [ assignment ] = assignments();
+
+    for (const round of [ 1, 2 ]) {
+      modeling.moveElements([ role ], { x: 600, y: 0 }, view, { attach: true });
+      await nextTick();
+      expect(assignments(), 'out ' + round).toEqual([ assignment ]);
+      expect(connexions().map(c => c.businessObject.relationshipRef), 'out ' + round).toEqual([ assignment ]);
+
+      if (round === 1) {
+        modeling.moveElements([ role ], { x: -600, y: 0 }, actor, { attach: true });
+        await nextTick();
+        expect(connexions()).toEqual([]);
+        expect(assignments()).toEqual([ assignment ]);
+      }
+    }
+
+    await save(modeler);
+
+    commandStack.undo();
+    expect(connexions()).toEqual([]);
+    expect(assignments()).toEqual([ assignment ]);
+  });
+
   it('specialization goes from the nested element to the outer one', async () => {
     const { registry } = await open();
 
