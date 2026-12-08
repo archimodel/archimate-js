@@ -4,6 +4,7 @@
  * the context pad. Its middle is saved in the view (am:labelX, am:labelY).
  */
 import { describe, it, expect } from 'vitest';
+import { userEvent } from 'vitest/browser';
 
 import Modeler from '../../lib/Modeler';
 import { getWaypointsMid } from '../../lib/util/LabelUtil';
@@ -164,6 +165,40 @@ describe('relationship name', () => {
 
     const xml = await save(modeler);
     expect(xml).toMatch(/identifier="view-1-assignment"[\s\S]*?<font name="[^"]*"|identifier="view-1-assignment"[\s\S]*?<font[^>]*size="14"/);
+  });
+
+  it('hides the line of its relationship under it: a white background', async () => {
+    const { registry, modeling, assignment } = await open();
+
+    modeling.updateLabel(assignment, 'plays');
+
+    const label = assignment.label;
+    const background = registry.getGraphics(label).querySelector('.ajs-label-background');
+
+    expect(background).not.toBeNull();
+    expect(getComputedStyle(background).fill).toBe('rgb(255, 255, 255)');
+    expect(Number(background.getAttribute('width'))).toBeGreaterThan(label.width);
+
+    // drawn over its relationship
+    const layer = Array.from(registry.getGraphics(assignment).parentNode.parentNode.children);
+    expect(layer.indexOf(registry.getGraphics(label).parentNode)).toBeGreaterThan(layer.indexOf(registry.getGraphics(assignment).parentNode));
+  });
+
+  it('stays selected on double-click, on its label as on an element', async () => {
+    const { modeler, registry, modeling, assignment } = await open();
+    const selection = modeler.get('selection');
+
+    modeling.updateLabel(assignment, 'plays');
+
+    await userEvent.dblClick(registry.getGraphics(assignment.label));
+    expect(modeler.get('directEditing').isActive()).toBe(true);
+    expect(selection.get()).toEqual([ assignment.label ]);
+    modeler.get('directEditing').cancel();
+
+    const actor = registry.get('view-1-actor');
+    await userEvent.dblClick(registry.getGraphics(actor));
+    expect(selection.get()).toEqual([ actor ]);
+    modeler.get('directEditing').cancel();
   });
 
   it('has no name for a line from a note, and a label has no context pad', async () => {
