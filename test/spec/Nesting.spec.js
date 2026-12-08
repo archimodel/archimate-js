@@ -162,9 +162,9 @@ describe('nesting', () => {
     expect(getRelationships(model).find(r => r.type === 'Assignment')).toBeUndefined();
   });
 
-  it('"No relationship" nests without a relationship', async () => {
+  it('"No relationship" nests without a relationship and closes the menu', async () => {
     const opened = await open(withoutAssignment);
-    const { model, actor, role } = opened;
+    const { model, popupMenu, actor, role } = opened;
 
     nestRole(opened);
     await nextTick();
@@ -172,6 +172,23 @@ describe('nesting', () => {
 
     expect(role.host).toBe(actor);
     expect(getRelationships(model).map(r => r.identifier)).toEqual([ 'serving' ]);
+    expect(popupMenu.isOpen()).toBe(false);
+  });
+
+  it('moved inside its container, the node is not asked about again', async () => {
+    const opened = await open(withoutAssignment);
+    const { modeling, popupMenu, actor, role } = opened;
+
+    nestRole(opened);
+    await nextTick();
+    expect(popupMenu.isOpen()).toBe(true);
+    popupMenu.close();
+
+    modeling.moveElements([ role ], { x: 20, y: 10 }, actor, { attach: true });
+    await nextTick();
+
+    expect(role.host).toBe(actor);
+    expect(popupMenu.isOpen()).toBe(false);
   });
 
   it('a connexion drawn between the container and its nested node is hidden once typed; undo shows it', async () => {
