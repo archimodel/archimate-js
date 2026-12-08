@@ -180,9 +180,9 @@ describe('junction', () => {
   it('is offered on every relationship, also on a relationship of a junction', async () => {
     const { modeler, modeling, assignment, newConnection, junction } = await insertJunction();
 
-    // no type to choose: no Set Relation
-    expect(rows(modeler, assignment)).toEqual([ [ 'insert-junction' ], [ 'set-style' ], [ 'append.note', 'delete' ] ]);
-    expect(rows(modeler, newConnection)).toEqual([ [ 'insert-junction' ], [ 'set-style' ], [ 'append.note', 'delete' ] ]);
+    // Set Relation, to reverse it
+    expect(rows(modeler, assignment)).toEqual([ [ 'set-connection', 'insert-junction' ], [ 'set-style' ], [ 'append.note', 'delete' ] ]);
+    expect(rows(modeler, newConnection)).toEqual([ [ 'set-connection', 'insert-junction' ], [ 'set-style' ], [ 'append.note', 'delete' ] ]);
 
     // A -> junction becomes A -> new junction -> junction
     const second = modeling.insertJunction(assignment);
@@ -196,10 +196,54 @@ describe('junction', () => {
     expect(await validate(xml)).toEqual([]);
   });
 
-  it('gives its relationships no other type to choose (Set Relation)', async () => {
-    const { modeler, newConnection } = await insertJunction();
+  it('gives its relationships no other type, only the reverse (Set Relation)', async () => {
+    const { modeler, assignment } = await insertJunction();
 
-    expect(modeler.get('connectionMenuProvider').getEntries(newConnection)).toEqual([]);
+    const entries = modeler.get('connectionMenuProvider').getEntries(assignment);
+
+    expect(entries.map(entry => entry.id)).toEqual([ 'reverse-relationship' ]);
+    expect(entries[0].label).toBe('Assignment');
+    expect(entries[0].description).toBe('From Or Junction to Business Actor');
+  });
+
+  it('reverses a relationship of a junction, with its identifier', async () => {
+    const { modeler, model, actor, junction, assignment } = await insertJunction();
+
+    modeler.get('connectionMenuProvider').getEntries(assignment)[0].action();
+
+    expect(assignment.source).toBe(junction);
+    expect(assignment.target).toBe(actor);
+    expect(assignment.type).toBe('Assignment');
+    expect(assignment.businessObject.source).toBe(junction.businessObject);
+    expect(assignment.businessObject.target).toBe(actor.businessObject);
+
+    const relationship = assignment.businessObject.relationshipRef;
+    expect(relationship.id).toBe('assignment');
+    expect(relationship.source).toBe(junction.businessObject.elementRef);
+    expect(relationship.target.id).toBe('actor');
+    expect(getRelationships(model).length).toBe(3);
+
+    const { xml } = await modeler.saveXML({ format: true });
+    expect(await validate(xml)).toEqual([]);
+
+    modeler.get('commandStack').undo();
+
+    expect(assignment.source).toBe(actor);
+    expect(assignment.target).toBe(junction);
+    expect(relationship.source.id).toBe('actor');
+    expect(relationship.target).toBe(junction.businessObject.elementRef);
+  });
+
+  it('does not offer the reverse when the rules refuse it', async () => {
+    const { modeler, modeling, root, junction } = await insertJunction();
+
+    // Business Actor -> junction -> Business Role, and another Business Actor -> junction:
+    // reversed, junction -> Business Actor would mean Business Actor -> Business Actor (no Assignment)
+    const otherActor = modeling.createShape(
+      modeler.get('elementFactory').createShape({ type: 'BusinessActor' }), { x: 400, y: 300 }, root, { attach: true });
+    const incoming = modeling.connect(otherActor, junction, { type: 'Assignment' });
+
+    expect(modeler.get('connectionMenuProvider').getEntries(incoming)).toEqual([]);
   });
 
   it('creates relationships of the type of the junction', async () => {
