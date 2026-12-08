@@ -403,13 +403,93 @@ describe('junction', () => {
     expect(registry.get(assignment.id)).toBe(assignment);
   });
 
-  it('has a fixed size, no name to edit and stays on the view', async () => {
-    const { modeler, rules, junction, app } = await insertJunction();
+  it('has a fixed size and stays on the view', async () => {
+    const { rules, junction, app } = await insertJunction();
 
     expect(rules.allowed('shape.resize', { shape: junction, newBounds: { width: 40, height: 40 } })).toBe(false);
     expect(rules.allowed('elements.move', { shapes: [ junction ], delta: { x: 300, y: 250 }, target: app })).toBe(false);
+  });
 
-    modeler.get('labelEditingProvider').activate(junction);
-    expect(modeler.get('directEditing').isActive()).toBe(false);
+  it('keeps A -> B when another view shows it: A -> junction and junction -> B are new', async () => {
+    // the assignment is also shown in view-2
+    const xml = simpleModel.replace(
+      '      </view>\n    </diagrams>',
+      `        <node xsi:type="Element" identifier="view-2-actor" x="100" y="300" w="120" h="55" elementRef="actor" />
+        <node xsi:type="Element" identifier="view-2-role" x="400" y="300" w="120" h="55" elementRef="role" />
+        <connection xsi:type="Relationship" identifier="view-2-assignment" source="view-2-actor" target="view-2-role" relationshipRef="assignment" />
+      </view>
+    </diagrams>`);
+    const { modeler, model, modeling, assignment } = await openSimpleModel(xml);
+    const relationship = assignment.businessObject.relationshipRef;
+    const commandStack = modeler.get('commandStack');
+
+    const junction = modeling.insertJunction(assignment);
+    const created = assignment.businessObject.relationshipRef;
+
+    // A -> B stays, as it was
+    expect(getRelationships(model)).toContain(relationship);
+    expect(relationship.target.id).toBe('role');
+    expect(model.views.diagrams.view[1].connection[0].relationshipRef).toBe(relationship);
+
+    // the connection shows a new relationship A -> junction, of the same type
+    expect(created).not.toBe(relationship);
+    expect(created.$type).toBe('archimate:Assignment');
+    expect(created.source.id).toBe('actor');
+    expect(created.target).toBe(junction.businessObject.elementRef);
+    expect(junction.outgoing[0].businessObject.relationshipRef.target.id).toBe('role');
+    expect(getRelationships(model).length).toBe(4);
+
+    const { xml: saved } = await modeler.saveXML({ format: true });
+    expect(await validate(saved)).toEqual([]);
+
+    commandStack.undo();
+
+    expect(assignment.businessObject.relationshipRef).toBe(relationship);
+    expect(getRelationships(model).length).toBe(2);
+
+    commandStack.redo();
+
+    expect(assignment.businessObject.relationshipRef).toBe(created);
+    expect(getRelationships(model)).toContain(relationship);
+    expect(getRelationships(model).length).toBe(4);
+  });
+
+  it('has a name, edited under its circle, drawn under it, kept by the gear', async () => {
+    const { modeler, modeling, junction } = await insertJunction();
+
+    modeler.get('directEditing').activate(junction);
+    expect(modeler.get('directEditing').isActive()).toBe(true);
+
+    const bounds = modeler.get('labelEditingProvider').getEditingBBox(junction).bounds;
+    const bbox = modeler.get('canvas').getAbsoluteBBox(junction);
+    expect(bounds.y).toBeGreaterThanOrEqual(bbox.y + bbox.height);
+
+    modeler.get('directEditing').cancel();
+
+    modeling.updateLabel(junction, 'xor');
+
+    expect(junction.businessObject.elementRef.name).toBe('xor');
+
+    const gfx = modeler.get('elementRegistry').getGraphics(junction);
+    const text = gfx.querySelector('text');
+    expect(text.textContent).toBe('xor');
+    expect(text.getBoundingClientRect().top).toBeGreaterThanOrEqual(gfx.querySelector('circle').getBoundingClientRect().bottom - 1);
+
+    modeling.replaceJunctionType(junction, 'AndJunction');
+    expect(modeler.get('elementRegistry').get(junction.id).businessObject.elementRef.name).toBe('xor');
+
+    const { xml } = await modeler.saveXML({ format: true });
+    expect(await validate(xml)).toEqual([]);
+    expect(xml).toMatch(/xsi:type="AndJunction"[^>]*>\s*<name[^>]*>xor<\/name>/);
+
+    // opened again
+    const reopened = await openSimpleModel(xml);
+    const junctionAgain = junctions(reopened.registry)[0];
+    expect(reopened.registry.getGraphics(junctionAgain).querySelector('text').textContent).toBe('xor');
+
+    // the name can be removed
+    modeling.updateLabel(junction, '');
+    expect(modeler.get('elementRegistry').getGraphics(junction).querySelector('text')).toBeNull();
+    expect(await validate((await modeler.saveXML()).xml)).toEqual([]);
   });
 });
