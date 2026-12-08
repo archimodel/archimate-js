@@ -136,6 +136,36 @@ grid: auto-flow / 1fr 1fr 1fr;
   grid: auto-flow / 1fr 1fr 1fr;
 }
 
+/* ACCESS TYPE POPUP MENU (R/W of an Access relationship): the current type is framed */
+
+.djs-popup.access-type-options .entry {
+  margin: 0;
+  padding: 3px 8px;
+}
+
+.djs-popup.access-type-options .entry::before {
+  margin-right: 6px;
+}
+
+.djs-popup.access-type-options .ajs-access-type-current {
+  outline: 2px solid var(--color-blue-205-100-50, #0070c0);
+  outline-offset: -2px;
+  border-radius: 3px;
+}
+
+/* STRENGTH PANEL of an Influence relationship: a text field */
+
+.ajs-strength-panel .djs-popup-search input {
+  padding-left: 6px;
+}
+
+/* CONTEXT PAD: an entry that is on (a directed association) */
+
+.djs-context-pad .entry.ajs-entry-active {
+  background: #cfe3f5;
+  border-radius: 3px;
+}
+
 /* LINE WIDTH POPUP MENU: a line and its width, one by row */
 
 .djs-popup.line-width-options .entry {
