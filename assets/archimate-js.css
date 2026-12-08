@@ -83,6 +83,13 @@
   white-space: nowrap;
 }
 
+/* CANVAS: no browser outline when it gets the focus (a click, for the keyboard shortcuts) */
+
+.djs-container svg:focus,
+.djs-container svg:focus-visible {
+  outline: none;
+}
+
 /* TEXT OPTIONS POPUP MENU: square entries, 3 columns */
 
 .djs-popup.text-options {
