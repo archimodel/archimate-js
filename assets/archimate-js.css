@@ -94,6 +94,11 @@ display: grid;
 grid: auto-flow / 1fr 1fr 1fr;
 }
 
+/* connexions and junctions: bold, italic, color and the eye, in 2 x 2 */
+.djs-popup.text-options .djs-popup-group:has(.archimate-text-toggle-label) {
+  grid: auto-flow / 1fr 1fr;
+}
+
 /* COLOR POPUP MENUS (font, fill, line): a palette of 8 columns, then "Default" */
 
 .djs-popup.font-color-options .entry,
