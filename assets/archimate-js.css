@@ -83,20 +83,26 @@
   white-space: nowrap;
 }
 
-/* TEXT OPTIONS POPUP MENU */
+/* TEXT OPTIONS POPUP MENU: square entries, 3 columns */
+
+.djs-popup.text-options {
+  min-width: 0;
+}
 
 .djs-popup.text-options .entry {
   margin: 0;
+  padding: 5px;
+  justify-content: center;
 }
 
 .djs-popup.text-options .djs-popup-group {
-display: grid;
-grid: auto-flow / 1fr 1fr 1fr;
+  display: grid;
+  grid-template-columns: repeat(3, max-content);
 }
 
 /* connexions and junctions: bold, italic, color and the eye, in 2 x 2 */
 .djs-popup.text-options .djs-popup-group:has(.archimate-text-toggle-label) {
-  grid: auto-flow / 1fr 1fr;
+  grid-template-columns: repeat(2, max-content);
 }
 
 /* COLOR POPUP MENUS (font, fill, line): a palette of 8 columns, then "Default" */
