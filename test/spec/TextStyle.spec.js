@@ -457,12 +457,12 @@ describe('context pad of an element', () => {
     modeler.get('popupMenu').close();
   });
 
-  it('shows Set Relation, Style, then Append Note and Remove for a relationship', async () => {
+  it('shows Set Relation and Add Junction, Style, then Append Note and Remove for a relationship', async () => {
     const modeler = await openSimpleModel();
     const assignment = modeler.get('elementRegistry').get('view-1-assignment');
 
     expect(rows(modeler, assignment)).toEqual([
-      [ 'set-connection' ],
+      [ 'set-connection', 'insert-junction' ],
       [ 'set-style' ],
       [ 'append.note', 'delete' ]
     ]);
