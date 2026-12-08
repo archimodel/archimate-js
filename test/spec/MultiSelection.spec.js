@@ -119,11 +119,11 @@ describe('context pad of several elements', () => {
     expect(rows(modeler, [ actor, role ])).toEqual([ [ 'set-text', 'set-style' ], [ 'delete' ] ]);
   });
 
-  it('shows Style, then Remove, for relationships, and for elements with relationships', async () => {
+  it('shows Text and Style, then Remove, for relationships, and for elements with relationships', async () => {
     const { modeler, actor, role, assignment, serving } = await openSimpleModel();
 
-    expect(rows(modeler, [ assignment, serving ])).toEqual([ [ 'set-style' ], [ 'delete' ] ]);
-    expect(rows(modeler, [ actor, role, assignment ])).toEqual([ [ 'set-style' ], [ 'delete' ] ]);
+    expect(rows(modeler, [ assignment, serving ])).toEqual([ [ 'set-text', 'set-style' ], [ 'delete' ] ]);
+    expect(rows(modeler, [ actor, role, assignment ])).toEqual([ [ 'set-text', 'set-style' ], [ 'delete' ] ]);
   });
 
   it('removes all of them, in one undo step', async () => {

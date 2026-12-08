@@ -13,6 +13,34 @@
           "name": "textAlign",
           "isAttr": true,
           "type": "String"
+        },
+        {
+          "name": "labelX",
+          "isAttr": true,
+          "type": "Integer"
+        },
+        {
+          "name": "labelY",
+          "isAttr": true,
+          "type": "Integer"
+        }
+      ]
+    },
+    {
+      "name": "ConnectionExtension",
+      "extends": [
+        "archimate:ConnectionType"
+      ],
+      "properties": [
+        {
+          "name": "labelX",
+          "isAttr": true,
+          "type": "Integer"
+        },
+        {
+          "name": "labelY",
+          "isAttr": true,
+          "type": "Integer"
         }
       ]
     }

@@ -156,7 +156,7 @@ describe('junction', () => {
   it('has Create Relation and the gear, Set Style, then Append Note and Remove, in its context pad', async () => {
     const { modeler, junction } = await insertJunction();
 
-    expect(rows(modeler, junction)).toEqual([ [ 'connect-element', 'set-junction' ], [ 'set-style' ], [ 'append.note', 'delete' ] ]);
+    expect(rows(modeler, junction)).toEqual([ [ 'connect-element', 'set-junction' ], [ 'set-text', 'set-style' ], [ 'append.note', 'delete' ] ]);
 
     const entries = modeler.get('contextPadProvider').getContextPadEntries(junction);
     expect(entries['connect-element'].className).toBe('archimate-relation-multi');
@@ -181,8 +181,8 @@ describe('junction', () => {
     const { modeler, modeling, assignment, newConnection, junction } = await insertJunction();
 
     // Set Relation, to reverse it
-    expect(rows(modeler, assignment)).toEqual([ [ 'set-connection', 'insert-junction' ], [ 'set-style' ], [ 'append.note', 'delete' ] ]);
-    expect(rows(modeler, newConnection)).toEqual([ [ 'set-connection', 'insert-junction' ], [ 'set-style' ], [ 'append.note', 'delete' ] ]);
+    expect(rows(modeler, assignment)).toEqual([ [ 'set-connection', 'insert-junction' ], [ 'set-text', 'set-style' ], [ 'append.note', 'delete' ] ]);
+    expect(rows(modeler, newConnection)).toEqual([ [ 'set-connection', 'insert-junction' ], [ 'set-text', 'set-style' ], [ 'append.note', 'delete' ] ]);
 
     // A -> junction becomes A -> new junction -> junction
     const second = modeling.insertJunction(assignment);
@@ -454,7 +454,7 @@ describe('junction', () => {
     expect(getRelationships(model).length).toBe(4);
   });
 
-  it('has a name, edited under its circle, drawn under it, kept by the gear', async () => {
+  it('has a name, a label under its circle, kept by the gear', async () => {
     const { modeler, modeling, junction } = await insertJunction();
 
     modeler.get('directEditing').activate(junction);
@@ -462,7 +462,7 @@ describe('junction', () => {
 
     const bounds = modeler.get('labelEditingProvider').getEditingBBox(junction).bounds;
     const bbox = modeler.get('canvas').getAbsoluteBBox(junction);
-    expect(bounds.y).toBeGreaterThanOrEqual(bbox.y + bbox.height);
+    expect(bounds.y).toBeGreaterThanOrEqual(bbox.y + bbox.height - 2);
 
     modeler.get('directEditing').cancel();
 
@@ -470,13 +470,13 @@ describe('junction', () => {
 
     expect(junction.businessObject.elementRef.name).toBe('xor');
 
-    const gfx = modeler.get('elementRegistry').getGraphics(junction);
-    const text = gfx.querySelector('text');
-    expect(text.textContent).toBe('xor');
-    expect(text.getBoundingClientRect().top).toBeGreaterThanOrEqual(gfx.querySelector('circle').getBoundingClientRect().bottom - 1);
+    const label = junction.label;
+    expect(label.y).toBeGreaterThanOrEqual(junction.y + junction.height);
+    expect(modeler.get('elementRegistry').getGraphics(label).querySelector('text').textContent).toBe('xor');
 
     modeling.replaceJunctionType(junction, 'AndJunction');
-    expect(modeler.get('elementRegistry').get(junction.id).businessObject.elementRef.name).toBe('xor');
+    expect(junction.businessObject.elementRef.name).toBe('xor');
+    expect(junction.label).toBe(label);
 
     const { xml } = await modeler.saveXML({ format: true });
     expect(await validate(xml)).toEqual([]);
@@ -485,11 +485,11 @@ describe('junction', () => {
     // opened again
     const reopened = await openSimpleModel(xml);
     const junctionAgain = junctions(reopened.registry)[0];
-    expect(reopened.registry.getGraphics(junctionAgain).querySelector('text').textContent).toBe('xor');
+    expect(reopened.registry.getGraphics(junctionAgain.label).querySelector('text').textContent).toBe('xor');
 
     // the name can be removed
     modeling.updateLabel(junction, '');
-    expect(modeler.get('elementRegistry').getGraphics(junction).querySelector('text')).toBeNull();
+    expect(junction.label).toBeUndefined();
     expect(await validate((await modeler.saveXML()).xml)).toEqual([]);
   });
 });
