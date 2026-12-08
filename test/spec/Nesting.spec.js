@@ -174,7 +174,7 @@ describe('nesting', () => {
     expect(getRelationships(model).map(r => r.identifier)).toEqual([ 'serving' ]);
   });
 
-  it('a connexion drawn between the container and its nested node stays, without error', async () => {
+  it('a connexion drawn between the container and its nested node is hidden once typed; undo shows it', async () => {
     const opened = await open(withoutAssignment);
     const { modeler, modeling, popupMenu, commandStack, model, actor, role } = opened;
 
@@ -182,21 +182,37 @@ describe('nesting', () => {
     await nextTick();
     popupMenu.close();
 
-    const connection = modeling.connect(actor, role, { type: 'Assignment' });
+    // drawn, then its type chosen in the menu
+    const connection = modeling.connect(actor, role, { type: 'Relationship' });
     expect(connection.parent).toBeTruthy();
-    expect(actor.parent.businessObject.node).toContain(actor.businessObject);
-    expect(getRelationships(model).find(r => r.type === 'Assignment')).toBeTruthy();
 
-    // moving the container does not remove it either
+    modeling.replaceRelationshipType(connection, 'Assignment');
+    expect(connection.parent).toBeFalsy();
+
+    const [ assignment ] = getRelationships(model).filter(r => r.type === 'Assignment');
+    expect(assignment.source).toBe(actor.businessObject.elementRef);
+    expect(assignment.target).toBe(role.businessObject.elementRef);
+
+    // the nesting stays, and the container still holds its node in the XML
     modeling.moveElements([ actor ], { x: 0, y: 50 });
-    expect(connection.parent).toBeTruthy();
+    expect(role.host).toBe(actor);
     expect(actor.parent.businessObject.node).toContain(actor.businessObject);
 
     await save(modeler);
 
     commandStack.undo();
     commandStack.undo();
-    expect(connection.parent).toBeFalsy();
+    expect(connection.parent).toBeTruthy();
+    expect(connection.type).toBe('Relationship');
+  });
+
+  it('a connexion between two nodes side by side stays once typed', async () => {
+    const { modeling, actor, role } = await open(withoutAssignment);
+
+    const connection = modeling.connect(actor, role, { type: 'Relationship' });
+    modeling.replaceRelationshipType(connection, 'Assignment');
+
+    expect(connection.parent).toBeTruthy();
   });
 
   it('nodes moved together, or without a target (keyboard), stay in the view', async () => {
