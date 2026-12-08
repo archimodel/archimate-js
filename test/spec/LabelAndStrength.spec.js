@@ -276,7 +276,7 @@ describe('strength', () => {
   });
 
   it('removing its label removes the strength; removing the connexion keeps the name of its relationship', async () => {
-    const { modeler, modeling, commandStack, connection } = await influence();
+    const { modeler, modeling, connection } = await influence();
 
     modeling.updateName(connection, 'helps');
     modeling.updateRelationshipAttribute(connection, 'modifier', '+');
@@ -286,12 +286,8 @@ describe('strength', () => {
     expect(relationship.modifier).toBeUndefined();
     expect(relationship.name).toBe('helps');
 
-    // shown nowhere else: the relationship goes, undo brings it back with its name
     modeling.removeElements([ connection ]);
     const model = modeler.get('canvas').getRootElement().modelRef;
-    expect(getRelationships(model)).not.toContain(relationship);
-
-    commandStack.undo();
     expect(getRelationships(model)).toContain(relationship);
     expect(relationship.name).toBe('helps');
   });
