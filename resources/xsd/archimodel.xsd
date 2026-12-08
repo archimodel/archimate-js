@@ -20,4 +20,16 @@
         </xs:simpleType>
     </xs:attribute>
 
+    <xs:attribute name="labelX" type="xs:integer">
+        <xs:annotation>
+            <xs:documentation>Horizontal middle of the label (the name) of a connection or of a junction, moved by the user.</xs:documentation>
+        </xs:annotation>
+    </xs:attribute>
+
+    <xs:attribute name="labelY" type="xs:integer">
+        <xs:annotation>
+            <xs:documentation>Vertical middle of the label (the name) of a connection or of a junction, moved by the user.</xs:documentation>
+        </xs:annotation>
+    </xs:attribute>
+
 </xs:schema>
