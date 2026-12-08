@@ -157,6 +157,9 @@ grid: auto-flow / 1fr 1fr 1fr;
 
 .ajs-strength-panel .djs-popup-search input {
   padding-left: 6px;
+
+  /* the suggested strengths, shown while the field is empty */
+  min-width: 210px;
 }
 
 /* CONTEXT PAD: an entry that is on (a directed association) */
