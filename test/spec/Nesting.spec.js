@@ -98,6 +98,34 @@ describe('nesting', () => {
     expect(layer.indexOf('view-1-role')).toBeGreaterThan(layer.indexOf('view-1-actor'));
   });
 
+  it('the name of the container goes from the middle to the top; undo puts it back', async () => {
+    const opened = await open();
+    const { modeler, commandStack, actor } = opened;
+
+    expect(actor.style.textPosition).toBe('middle');
+
+    nestRole(opened);
+    expect(actor.style.textPosition).toBe('top');
+    expect(actor.businessObject.textAlign).toBe('center-top');
+
+    const xml = await save(modeler);
+    expect(xml).toMatch(/identifier="view-1-actor"[^>]*am:textAlign="center-top"/);
+
+    commandStack.undo();
+    expect(actor.style.textPosition).toBe('middle');
+    expect(actor.businessObject.textAlign).toBe('center-middle');
+  });
+
+  it('a name at the bottom stays there', async () => {
+    const opened = await open();
+    const { modeling, actor } = opened;
+
+    modeling.updateStyle([ actor ], { textPosition: 'bottom' });
+    nestRole(opened);
+
+    expect(actor.style.textPosition).toBe('bottom');
+  });
+
   it('an existing relationship: no menu, its connexion is hidden, the relationship stays', async () => {
     const opened = await open();
     const { registry, model } = opened;
