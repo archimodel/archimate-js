@@ -4,6 +4,31 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 0.6.0
+
+* `FEAT`: And and Or junctions (`AndJunction`, `OrJunction`): `->O` in the context pad of a relationship inserts an Or junction (A -> B becomes A -> junction -> B); the gear switches And and Or; a junction is removed with its last relationship; its name is edited under the circle
+* `FEAT`: the attributes of the relationship types are saved: Directed (Association), Read / Write (Access, `R/W` menu), Strength (Influence, `+/-` panel), in the first row of the relationship context pad (`modeling.updateRelationshipAttribute`)
+* `FEAT`: the name of a relationship or a junction is a movable label, drawn with the font of its relationship (`am:labelX`, `am:labelY`); the strength of an influence has its own movable label above it (`am:strengthX`, `am:strengthY`)
+* `FEAT`: a node or a connexion can show its own label in place of the name (`<label>`, `modeling.updateViewLabel`); Show Label hides the label of a connexion or a junction (`am:showLabel`, eye in the text menu); the label of a new connexion is edited once its type is chosen
+* `FEAT`: unused elements and relationships: when removing nodes or connexions, or Set Element Reference, leaves elements or relationships shown in no view, the app is asked (`unusedConcepts.ask`) or the model setting is followed (`am:unusedConcepts`: `remove` or `keep`); one undo puts everything back
+* `FEAT`: Set Element Reference moves the connexions of the node to the new element
+* `FEAT`: nesting by mouse: a node created on a node, or moved into it, is nested in it, drawn above it, and follows it; a menu "Nesting Relation" offers the relationships the nesting can show (ArchiMate 3.2: composition, aggregation, assignment, realization, access, specialization) and "No relationship" (`modeling.createRelationship`)
+* `FEAT`: the name of a container, in the middle, goes to the top when a node is nested in it
+* `FEAT`: a connexion drawn between a node and its container is hidden once its type is chosen, as when the node is nested; the relationship stays
+* `FIX`: a view without `<style>` gets the default style of each type (it was drawn black, with invisible lines)
+* `FIX`: Set Relation and reconnecting keep the identifier of the relationship; no orphan relationship is left in `<relationships>`
+* `FIX`: a reconnected relationship saves the new `source` and `target` of its connexion; a new relationship can be undone
+* `FIX`: nodes moved with others onto the view, or by the keyboard, stay in the `<node>` list of the view (they were left out of the saved XML)
+* `FIX`: a node moved out of its container shows the same relationship again, not a copy
+* `FIX`: no browser outline around the canvas when it gets the focus
+* `CHORE`: new XML attributes declared in `archimodel.xsd`: `am:labelX`, `am:labelY`, `am:showLabel`, `am:strengthX`, `am:strengthY`, `am:unusedConcepts`
+
+### Breaking Changes
+
+* Removing a connexion or a node keeps its relationship or element in the model, unless the app answers `unusedConcepts.ask` with remove, or the model has `am:unusedConcepts="remove"`. `modeling.removeElements` alone keeps them
+* `AdaptiveLabelPositioningBehavior` is removed
+* Labels have no `businessObject`: `getLabel` / `setLabel` resolve to the label target
+
 ## 0.5.0
 
 * `FEAT`: the font color button of the text menu opens a font color menu at the same place: a palette of 24 colors (the current one framed), and "Default" for black (`ColorMenuProvider`, `PALETTE_COLORS`)
