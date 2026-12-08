@@ -93,8 +93,11 @@ describe('several elements', () => {
 
     expect(drag(modeler, [ systemSoftware, actor ], { x: 500, y: 200 }, root)).toBe(true);
 
-    expect(systemSoftware.host).toBeFalsy();
+    // the view, as for the nodes read from the XML
+    expect(systemSoftware.host).toBe(root);
     expect(node.attachers).not.toContain(systemSoftware);
+    expect(root.businessObject.node).toContain(systemSoftware.businessObject);
+    expect(node.businessObject.node || []).not.toContain(systemSoftware.businessObject);
   });
 
   it('cannot be dropped onto another element', async () => {
@@ -119,11 +122,11 @@ describe('context pad of several elements', () => {
     expect(rows(modeler, [ actor, role ])).toEqual([ [ 'set-text', 'set-style' ], [ 'delete' ] ]);
   });
 
-  it('shows Style, then Remove, for relationships, and for elements with relationships', async () => {
+  it('shows Text and Style, then Remove, for relationships, and for elements with relationships', async () => {
     const { modeler, actor, role, assignment, serving } = await openSimpleModel();
 
-    expect(rows(modeler, [ assignment, serving ])).toEqual([ [ 'set-style' ], [ 'delete' ] ]);
-    expect(rows(modeler, [ actor, role, assignment ])).toEqual([ [ 'set-style' ], [ 'delete' ] ]);
+    expect(rows(modeler, [ assignment, serving ])).toEqual([ [ 'set-text', 'set-style' ], [ 'delete' ] ]);
+    expect(rows(modeler, [ actor, role, assignment ])).toEqual([ [ 'set-text', 'set-style' ], [ 'delete' ] ]);
   });
 
   it('removes all of them, in one undo step', async () => {

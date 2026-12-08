@@ -83,15 +83,33 @@
   white-space: nowrap;
 }
 
-/* TEXT OPTIONS POPUP MENU */
+/* CANVAS: no browser outline when it gets the focus (a click, for the keyboard shortcuts) */
+
+.djs-container svg:focus,
+.djs-container svg:focus-visible {
+  outline: none;
+}
+
+/* TEXT OPTIONS POPUP MENU: square entries, 3 columns */
+
+.djs-popup.text-options {
+  min-width: 0;
+}
 
 .djs-popup.text-options .entry {
   margin: 0;
+  padding: 5px;
+  justify-content: center;
 }
 
 .djs-popup.text-options .djs-popup-group {
-display: grid;
-grid: auto-flow / 1fr 1fr 1fr;
+  display: grid;
+  grid-template-columns: repeat(3, max-content);
+}
+
+/* connexions and junctions: bold, italic, color and the eye, in 2 x 2 */
+.djs-popup.text-options .djs-popup-group:has(.archimate-text-toggle-label) {
+  grid-template-columns: repeat(2, max-content);
 }
 
 /* COLOR POPUP MENUS (font, fill, line): a palette of 8 columns, then "Default" */
@@ -134,6 +152,39 @@ grid: auto-flow / 1fr 1fr 1fr;
 .djs-popup.style-options .djs-popup-group {
   display: grid;
   grid: auto-flow / 1fr 1fr 1fr;
+}
+
+/* ACCESS TYPE POPUP MENU (R/W of an Access relationship): the current type is framed */
+
+.djs-popup.access-type-options .entry {
+  margin: 0;
+  padding: 3px 8px;
+}
+
+.djs-popup.access-type-options .entry::before {
+  margin-right: 6px;
+}
+
+.djs-popup.access-type-options .ajs-access-type-current {
+  outline: 2px solid var(--color-blue-205-100-50, #0070c0);
+  outline-offset: -2px;
+  border-radius: 3px;
+}
+
+/* STRENGTH PANEL of an Influence relationship: a text field */
+
+.ajs-strength-panel .djs-popup-search input {
+  padding-left: 6px;
+
+  /* the suggested strengths, shown while the field is empty */
+  min-width: 210px;
+}
+
+/* CONTEXT PAD: an entry that is on (a directed association) */
+
+.djs-context-pad .entry.ajs-entry-active {
+  background: #cfe3f5;
+  border-radius: 3px;
 }
 
 /* LINE WIDTH POPUP MENU: a line and its width, one by row */
