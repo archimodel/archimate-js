@@ -4,6 +4,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 0.6.1
+
+* `FEAT`: the rules of the metamodel are exported as JSON, `resources/metamodel.json` (`lib/metamodel/Export.js`, `npm run metamodel`): the element types with their layer, the relationship types, and the relationships allowed from each type to each other type; a test keeps the file in step with the maps of `lib/metamodel`
+* `FIX`: an Association from an Assignment to a Realization was refused (its rule held the digit `0` instead of the letter `o`)
+
 ## 0.6.0
 
 * `FEAT`: And and Or junctions (`AndJunction`, `OrJunction`): `->O` in the context pad of a relationship inserts an Or junction (A -> B becomes A -> junction -> B); the gear switches And and Or; a junction is removed with its last relationship; its name is edited under the circle
