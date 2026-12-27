@@ -15,7 +15,8 @@
   "scripts": {
     "all": "npm run lint && npm test",
     "lint": "eslint .",
-    "test": "vitest run"
+    "test": "vitest run",
+    "metamodel": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/export-metamodel.mjs"
   },
   "repository": {
     "type": "git",
