@@ -1,6 +1,6 @@
 {
   "name": "archimate-js",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "description": "An ArchiMate diagrams modeler builds on diagram-js modeler engine from bpmn.io project",
   "author": {
     "name": "Vincent Boulet"
@@ -15,7 +15,8 @@
   "scripts": {
     "all": "npm run lint && npm test",
     "lint": "eslint .",
-    "test": "vitest run"
+    "test": "vitest run",
+    "metamodel": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/export-metamodel.mjs"
   },
   "repository": {
     "type": "git",
