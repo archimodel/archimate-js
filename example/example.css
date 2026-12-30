@@ -1,0 +1,103 @@
+@import 'diagram-js-minimap/assets/diagram-js-minimap.css';
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  color: hsl(225, 10%, 15%);
+  font: 14px/20px Quicksand, sans-serif;
+}
+
+header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 20px;
+  padding: 8px 12px;
+  border-bottom: 1px solid hsl(225, 10%, 80%);
+}
+
+h1 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.buttons {
+  display: flex;
+  gap: 6px;
+}
+
+.buttons button {
+  padding: 4px 10px;
+  border: 1px solid hsl(225, 10%, 75%);
+  border-radius: 4px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.buttons button:hover {
+  background: hsl(225, 10%, 95%);
+}
+
+/* the panel is open, the grid is shown... */
+.buttons button[aria-expanded="true"],
+.buttons button[aria-pressed="true"] {
+  border-color: hsl(205, 100%, 40%);
+  background: hsl(205, 100%, 95%);
+}
+
+#message {
+  flex: 1;
+  color: hsl(360, 100%, 40%);
+}
+
+main {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+#canvas {
+  flex: 1;
+  min-width: 0;
+}
+
+/* a closed panel is opened again with its button: no bar on the side */
+.ajs-panel.ajs-panel-closed {
+  display: none;
+}
+
+/* the button of the minimap: a map folded in three, then a cross; its title stays as a tooltip */
+.djs-minimap .toggle:before {
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23000' stroke-width='1.5' stroke-linejoin='round'%3E%3Cpath d='M2 5l5.33-2.5 5.34 2.5L18 2.5V15l-5.33 2.5L7.33 15 2 17.5zM7.33 2.5V15M12.67 5v12.5'/%3E%3C/svg%3E");
+
+  content: "";
+  display: block;
+  width: 20px;
+  height: 20px;
+  background: currentColor;
+  mask: var(--icon) center / contain no-repeat;
+}
+
+.djs-minimap.open .toggle:before {
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round'%3E%3Cpath d='M5 5l10 10M15 5L5 15'/%3E%3C/svg%3E");
+}
+
+.djs-minimap:not(.open) .toggle {
+  padding: 7px;
+}
+
+.djs-minimap .toggle:hover {
+  color: hsl(205, 100%, 40%);
+}
+
+.no-minimap .djs-minimap {
+  display: none;
+}

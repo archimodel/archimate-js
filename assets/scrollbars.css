@@ -1,0 +1,28 @@
+/* The same thin scroll bars everywhere: on the canvas (menus, search, text being edited), in the
+   panels and in the large editor */
+:is(.djs-parent, .ajs-panel, .bio-properties-panel-popup) ::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+:is(.djs-parent, .ajs-panel, .bio-properties-panel-popup) ::-webkit-scrollbar-thumb {
+  border-radius: 3px;
+  background: hsl(225, 10%, 75%);
+}
+
+:is(.djs-parent, .ajs-panel, .bio-properties-panel-popup) ::-webkit-scrollbar-thumb:hover {
+  background: hsl(225, 10%, 62%);
+}
+
+:is(.djs-parent, .ajs-panel, .bio-properties-panel-popup) ::-webkit-scrollbar-track,
+:is(.djs-parent, .ajs-panel, .bio-properties-panel-popup) ::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+/* Firefox */
+@supports not selector(::-webkit-scrollbar) {
+  :is(.djs-parent, .ajs-panel, .bio-properties-panel-popup) * {
+    scrollbar-width: thin;
+    scrollbar-color: hsl(225, 10%, 75%) transparent;
+  }
+}

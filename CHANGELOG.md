@@ -4,6 +4,19 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## Unreleased
+
+* `FEAT`: "Details" panel (`lib/features/properties-panel`), based on `@bpmn-io/properties-panel`: the name and the type of the selection in its title, General, Documentation, Appearance and Properties of the selection, and Analysis (the views that show an element or a relationship, and its relationships), read-only in a Viewer; its left edge changes its width
+* `FEAT`: the panels and their windows have the look of the properties panel of ArchiModel, without MUI (`assets/panel-theme.css`); all the lists of the panels are the same component, `SelectList.js`, with the same look in every browser
+* `FEAT`: "Model" panel (`lib/features/model-panel`): its title is the name of the model, changed with its pencil or a double-click; sections Documentation, Properties and Explorer, with a filter and the tree of the folders (`<organizations>`), elements, relationships and views; its left edge changes its width; the objects that no view shows are grey, a double-click opens a view; a folder can be renamed (double-click, F2) and removed without its objects (bin, Delete)
+* `FEAT`: `modeling.updateConcept` changes the name, the documentation or another attribute of the model, a view, an element or a relationship, shown in the current view or not; undoable
+* `FEAT`: "Properties Manager" window, opened with the gear of a list of properties: the properties of the whole model, with their type, their format and how many times each one is used; create, rename, or remove with all the values; undoable (`modeling.createProperty`, `renameProperty`, `updatePropertyType`, `updatePropertyFormat`, `removeProperty`)
+* `FEAT`: types of the properties (`lib/metamodel/PropertyTypes.js`): the ones of ArchiMate 3.2 (String, Integer, Real, Boolean, Currency, Date, URL) and Time. The exchange format has no integer nor URL: they are saved as `number` and `string`, with `am:dataType`; the format of the dates and numbers is saved in `am:format` (`resources/xsd/archimodel.xsd`)
+* `FEAT`: in the panels, a property is chosen among the ones of the model, or created in the manager, and has one or several values: a field for each type, that refuses an incorrect value (`lib/util/PropertyValueUtil.js`), a switch for a boolean, a currency for each amount, a link for a web address. A property with several values is repeated in the file, with the same definition
+* `FEAT`: viewpoint of a view (`viewpoint` of the exchange format), chosen in "Details" among the 25 example viewpoints of ArchiMate 3.2 (`lib/metamodel/Viewpoints.js`): the palette only keeps its elements, and the other elements of the view are drawn semi-transparent (`lib/features/viewpoint`)
+* `FEAT`: Quicksand is in the package (`assets/quicksand-font`, SIL Open Font License): the styles load nothing from Google Fonts nor Adobe Fonts any more, and the menus and the search use it too
+* `CHORE`: example page (`npm start`): a new model, open an XML file, export to XML, SVG and PNG, grid (`diagram-js-grid`), minimap (`diagram-js-minimap`), full screen, open and close the panels
+
 ## 0.6.2
 
 * `FEAT`: a new element, relationship, node, connection, model or view gets `id-` and a UUID v4 (`crypto.randomUUID()`, `lib/util/IdUtil.js`), unique in a whole repository of models; the short random ids of the `ids` library could collide. Loaded objects keep their identifiers

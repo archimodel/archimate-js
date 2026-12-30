@@ -1,0 +1,295 @@
+/* The look of the panels and of their windows, the one of the properties panel of ArchiModel: grey
+   titles, and white fields as wide as the panel, with a small label above and a single line below */
+
+.ajs-panel,
+.bio-properties-panel-popup {
+  --ajs-panel-title: hsl(225, 10%, 97%); /* the grey of the palette */
+  --ajs-panel-border: rgba(0, 0, 0, 0.12);
+  --ajs-field-line: rgba(0, 0, 0, 0.125);
+  --ajs-field-label: rgba(0, 0, 0, 0.6);
+  --ajs-icon: hsl(225, 10%, 35%);
+}
+
+.ajs-panel,
+.ajs-panel .bio-properties-panel,
+.bio-properties-panel-popup.bio-theme-parent {
+  --bio-primary: #03a9f4;
+  --bio-primary-hover: #0288d1;
+  --bio-primary-surface: rgba(3, 169, 244, 0.12);
+  --bio-info: #0288d1; /* links: darker, to be read on white */
+  --bio-focus: #03a9f4;
+}
+
+.ajs-panel .bio-properties-panel {
+  --group-bottom-border-color: var(--ajs-panel-border);
+  --sticky-group-background-color: var(--ajs-panel-title);
+  --sticky-group-bottom-border-color: var(--ajs-panel-border);
+  --placeholder-background-color: #fff;
+}
+
+/* the same height for a title of one or two lines: the panels stay aligned */
+.ajs-panel .ajs-panel-title {
+  height: 46px;
+}
+
+/* the name of the model, the name of the selected object */
+.ajs-panel-name,
+.ajs-panel .ajs-name-input.ajs-name-input,
+.ajs-object-name {
+  font-weight: 700;
+}
+
+.ajs-panel-name,
+.ajs-panel-name .ajs-name-input.ajs-name-input {
+  font-size: 17px;
+  line-height: 24px;
+}
+
+.ajs-panel .ajs-tree .ajs-name-input {
+  font-weight: 400;
+}
+
+.ajs-object-title {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  margin-right: 8px;
+}
+
+.ajs-object-title svg {
+  flex: none;
+}
+
+.ajs-object-title > div {
+  min-width: 0;
+}
+
+.ajs-object-title > div > div {
+  overflow: hidden;
+  line-height: 18px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* under a name, the type is smaller */
+.ajs-object-name + .ajs-object-type {
+  font-weight: 400;
+  color: var(--ajs-field-label);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+/* SECTIONS */
+
+.ajs-panel .bio-properties-panel-group-header {
+  height: 35px;
+  margin-bottom: 0;
+  background: var(--ajs-panel-title);
+  cursor: pointer;
+}
+
+.ajs-panel .bio-properties-panel-group-header.open {
+  border-bottom: 1px solid var(--ajs-panel-border);
+}
+
+.ajs-panel .bio-properties-panel-group-header .bio-properties-panel-group-header-title {
+  margin: 0 6px;
+  font-weight: 500;
+}
+
+/* as on the site: nothing tells that a section has a filled field */
+.ajs-panel .bio-properties-panel-group-header .bio-properties-panel-dot {
+  display: none;
+}
+
+/* the arrow points down to open the section, up to close it */
+.ajs-panel .bio-properties-panel-group-header .bio-properties-panel-arrow-right {
+  transform: rotate(90deg);
+}
+
+.ajs-panel .bio-properties-panel-group-header .bio-properties-panel-arrow-down {
+  transform: rotate(-90deg);
+}
+
+/* FIELDS */
+
+.ajs-panel .bio-properties-panel-group-entries > .bio-properties-panel-entry {
+  margin: 0;
+  padding: 0;
+  border-bottom: 1px solid var(--ajs-field-line);
+}
+
+/* the line of the section is enough */
+.ajs-panel .bio-properties-panel-group-entries > .bio-properties-panel-entry:last-child {
+  border-bottom-color: transparent;
+}
+
+.ajs-panel .bio-properties-panel-group-entries > .bio-properties-panel-entry:focus-within {
+  border-bottom-color: var(--bio-primary);
+}
+
+.ajs-panel .bio-properties-panel-label {
+  margin: 0;
+  padding: 4px 4px 0 6px;
+  color: var(--ajs-field-label);
+  font-size: 11px;
+  line-height: 16px;
+}
+
+.ajs-panel .bio-properties-panel-entry:focus-within > .bio-properties-panel-label,
+.ajs-panel .bio-properties-panel-entry:focus-within > :is(.bio-properties-panel-textfield, .bio-properties-panel-textarea) > .bio-properties-panel-label {
+  color: var(--bio-primary);
+}
+
+:is(.ajs-panel, .ajs-properties-manager) .bio-properties-panel-input:not([type="checkbox"]),
+:is(.ajs-panel, .ajs-properties-manager) .bio-properties-panel-input:not([type="checkbox"]):focus {
+  --input-height: 26px;
+
+  padding: 1px 4px 3px 6px;
+  border: none;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.ajs-panel textarea.bio-properties-panel-input:not([type="checkbox"]) {
+  padding-top: 4px;
+}
+
+/* 4 lines, then as many as the text */
+.ajs-panel :is([data-entry-id="documentation"], [data-entry-id="model-documentation"]) textarea.bio-properties-panel-input {
+  min-height: 92px;
+}
+
+/* a choice: the box is before its label, on one line */
+.ajs-panel .bio-properties-panel-checkbox {
+  display: flex;
+  align-items: center;
+  height: 32px;
+  padding-left: 6px;
+}
+
+.ajs-panel .bio-properties-panel-checkbox > .bio-properties-panel-label {
+  margin: 0;
+  padding: 0 6px;
+  color: inherit;
+  font-size: 14px;
+  line-height: 21px;
+}
+
+/* COLORS: a small sample before the code */
+
+.ajs-panel .ajs-color {
+  align-items: center;
+  gap: 0;
+  padding-left: 6px;
+}
+
+.ajs-panel .ajs-color-sample {
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  overflow: hidden;
+  border: none;
+  border-radius: 4px;
+  box-shadow: 0 0 3px rgba(0, 0, 0, 0.4);
+}
+
+.ajs-panel .ajs-color-sample:focus-visible {
+  outline: 2px solid var(--focus-outline-color);
+  outline-offset: 1px;
+}
+
+.ajs-panel .ajs-color-palette {
+  margin: 2px 6px 8px;
+}
+
+/* PROPERTIES: a value has the line of a field while it is typed */
+
+.ajs-panel .ajs-value-field {
+  border-bottom: 1px solid var(--bio-primary);
+}
+
+.ajs-panel .ajs-value-field.has-error {
+  border-bottom-color: var(--bio-danger);
+}
+
+.ajs-panel .ajs-value-field > .bio-properties-panel-input:not([type="checkbox"]) {
+  height: 21px; /* and the line */
+  min-height: 0;
+  padding: 0 4px 0 7px;
+}
+
+.ajs-panel .ajs-property-picker .bio-properties-panel-input:not([type="checkbox"]) {
+  border-bottom: 1px solid var(--bio-primary);
+}
+
+/* a value with the focus: the same line */
+.ajs-panel .ajs-editable:focus-visible {
+  outline: none;
+  border-radius: 0;
+  box-shadow: inset 0 -1px var(--bio-primary);
+}
+
+/* MODEL */
+
+.ajs-panel .ajs-model-filter {
+  padding: 0;
+  border-bottom: 1px solid var(--ajs-field-line);
+}
+
+.ajs-panel .ajs-model-filter:focus-within {
+  border-bottom-color: var(--bio-primary);
+}
+
+.ajs-panel .ajs-model-filter .bio-properties-panel-input:not([type="checkbox"]) {
+  height: 32px;
+  padding: 0 4px 0 6px;
+  appearance: none;
+}
+
+/* the name of a folder or of the model being changed */
+.ajs-panel .ajs-name-input.bio-properties-panel-input:not([type="checkbox"]) {
+  min-height: 0;
+  padding: 0;
+  border-bottom: 1px solid var(--bio-primary);
+}
+
+/* WINDOWS */
+
+.bio-properties-panel-popup .bio-properties-panel-popup__header {
+  border-bottom: 1px solid var(--ajs-panel-border);
+}
+
+/* the large editor: the whole window is the field */
+.bio-properties-panel-text-popup .bio-properties-panel-input:focus {
+  border: none;
+  box-shadow: none;
+}
+
+/* the title of a column is the label of its fields */
+.ajs-properties-manager .ajs-properties-manager-content th {
+  padding: 8px 0 0 6px;
+  color: var(--ajs-field-label);
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 16px;
+}
+
+.ajs-properties-manager .ajs-properties-manager-content th.ajs-properties-manager-uses {
+  padding-left: 0;
+}
+
+.ajs-properties-manager .bio-properties-panel-input.bio-properties-panel-input:not([type="checkbox"]) {
+  border-bottom: 1px solid var(--ajs-field-line);
+}
+
+.ajs-properties-manager .bio-properties-panel-input.bio-properties-panel-input:not([type="checkbox"]):focus {
+  border-bottom-color: var(--bio-primary);
+}
+
+.ajs-properties-manager .has-error .bio-properties-panel-input.bio-properties-panel-input:not([type="checkbox"]) {
+  border-bottom-color: var(--bio-danger);
+}

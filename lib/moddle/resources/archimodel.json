@@ -20,6 +20,24 @@
       ]
     },
     {
+      "name": "PropertyDefinitionExtension",
+      "extends": [
+        "archimate:PropertyDefinition"
+      ],
+      "properties": [
+        {
+          "name": "dataType",
+          "isAttr": true,
+          "type": "String"
+        },
+        {
+          "name": "format",
+          "isAttr": true,
+          "type": "String"
+        }
+      ]
+    },
+    {
       "name": "NodeExtension",
       "extends": [
         "archimate:ViewNodeType"

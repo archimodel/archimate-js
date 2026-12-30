@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>archimate-js example</title>
+    <link rel="stylesheet" href="../assets/archimate-js.css">
+    <link rel="stylesheet" href="../assets/properties-panel.css">
+    <link rel="stylesheet" href="./example.css">
+  </head>
+  <body>
+    <header>
+      <h1>archimate-js</h1>
+
+      <div class="buttons">
+        <button type="button" id="new">New</button>
+        <button type="button" id="open">Open XML</button>
+        <input type="file" id="file" accept=".xml,text/xml,application/xml" hidden>
+      </div>
+
+      <div class="buttons">
+        <button type="button" id="export-xml">Export XML</button>
+        <button type="button" id="export-svg">Export SVG</button>
+        <button type="button" id="export-png">Export PNG</button>
+      </div>
+
+      <span id="message" role="status"></span>
+
+      <div class="buttons">
+        <button type="button" id="toggle-grid">Grid</button>
+        <button type="button" id="toggle-minimap">Minimap</button>
+        <button type="button" id="toggle-full-screen">Full screen</button>
+      </div>
+
+      <div class="buttons">
+        <button type="button" id="toggle-model" aria-controls="model">Model</button>
+        <button type="button" id="toggle-details" aria-controls="details">Details</button>
+      </div>
+    </header>
+
+    <main>
+      <div id="canvas"></div>
+      <div id="model"></div>
+      <div id="details"></div>
+    </main>
+
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>

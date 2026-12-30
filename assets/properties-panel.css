@@ -1,0 +1,996 @@
+/* The "Model" and "Details" panels (lib/features/model-panel, lib/features/properties-panel) */
+@import '@bpmn-io/properties-panel/assets/properties-panel.css';
+@import './quicksand-font/quicksand.css';
+@import './scrollbars.css';
+@import './panel-theme.css';
+
+.ajs-panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: 300px;
+  height: 100%;
+  overflow: hidden;
+  border-left: 1px solid var(--ajs-panel-border);
+  background: #fff;
+  color: hsl(225, 10%, 15%);
+  font: 14px/21px Quicksand, sans-serif;
+}
+
+.ajs-panel:focus {
+  outline: none;
+}
+
+.ajs-panel.ajs-panel-closed {
+  width: 32px;
+}
+
+/* the left edge, to change the width */
+.ajs-panel-resize {
+  position: absolute;
+  z-index: 100; /* above the headers of the sections */
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 6px;
+  cursor: ew-resize;
+  touch-action: none;
+}
+
+.ajs-panel-resize:focus {
+  outline: none;
+}
+
+/* wide enough for the mouse, but only the border of the panel is blue */
+.ajs-panel:has(> .ajs-panel-resize:is(:hover, :focus-visible, :active)) {
+  border-left-color: var(--bio-primary);
+}
+
+.ajs-panel-title {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  height: 36px;
+  padding: 0 4px 0 6px;
+  border-bottom: 1px solid var(--ajs-panel-border);
+  background: var(--ajs-panel-title);
+  font-weight: 500;
+}
+
+.ajs-model-title {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  margin-right: 4px;
+}
+
+.ajs-panel-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  outline: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* the pencil of a text, with the mouse over its line */
+.ajs-edit-button {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: none;
+  color: var(--ajs-icon);
+  cursor: pointer;
+  opacity: 0;
+}
+
+:is(.ajs-model-title, .ajs-property-row):hover .ajs-edit-button,
+.ajs-edit-button:focus-visible {
+  opacity: 1;
+}
+
+.ajs-edit-button:hover {
+  background: var(--bio-primary);
+  color: #fff;
+}
+
+.ajs-panel-close,
+.ajs-panel-open {
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.ajs-panel-close {
+  display: flex;
+  padding: 4px;
+  border-radius: 4px;
+  color: var(--ajs-icon);
+}
+
+.ajs-panel-close:hover,
+.ajs-panel-open:hover {
+  background: hsl(225, 10%, 88%);
+}
+
+.ajs-panel-open {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 100%;
+  padding: 12px 5px;
+  background: var(--ajs-panel-title);
+  font-weight: 500;
+  writing-mode: vertical-rl;
+}
+
+.ajs-panel-open > span {
+  min-height: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ajs-panel-open-arrow {
+  transform: rotate(180deg);
+}
+
+.ajs-panel-content {
+  flex: 1;
+  min-height: 0;
+}
+
+.ajs-panel .bio-properties-panel {
+  --font-family: Quicksand, sans-serif;
+}
+
+/* outside of the panel */
+.bio-properties-panel-popup,
+.bio-properties-panel-tooltip {
+  font-family: Quicksand, sans-serif;
+}
+
+/* the windows have the colours and the title of the panels */
+.bio-properties-panel-popup {
+  --popup-background-color: #fff;
+  --popup-header-background-color: var(--ajs-panel-title);
+}
+
+.bio-properties-panel-popup .bio-properties-panel-popup__header {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+/* as the one of the panels */
+.bio-properties-panel-popup .bio-properties-panel-popup__close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  margin: -4px -1px -4px 12px;
+  padding: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--ajs-icon);
+  cursor: pointer;
+}
+
+/* the cross of the library is smaller and thinner than the other icons */
+.bio-properties-panel-popup .bio-properties-panel-popup__close svg {
+  flex: none;
+  width: 21px;
+  height: 21px;
+  margin: 0;
+  stroke: currentColor;
+  stroke-width: 0.4;
+}
+
+.bio-properties-panel-popup .bio-properties-panel-popup__close:hover,
+.bio-properties-panel-popup .bio-properties-panel-popup__close:focus-visible {
+  background-color: hsl(225, 10%, 88%);
+}
+
+/* the bins have the colour of the other icons, and are red with the mouse over them */
+.bio-properties-panel .bio-properties-panel-remove-entry:not(:hover, :disabled) {
+  fill: var(--add-entry-fill-color);
+}
+
+/* the side line of the open entries, as thin as the line of the fields */
+.bio-properties-panel .bio-properties-panel-collapsible-entry-entries::before {
+  width: 1px;
+}
+
+.bio-properties-panel-text-popup .bio-properties-panel-input,
+.bio-properties-panel-text-popup .bio-properties-panel-input:focus {
+  background: none;
+}
+
+/* the number of objects of a list */
+.ajs-panel .bio-properties-panel-list-badge,
+.ajs-properties-manager .bio-properties-panel-list-badge {
+  flex: none;
+  align-self: center;
+  box-sizing: border-box;
+  min-width: 16px;
+  height: 16px;
+  margin: 0 8px;
+  padding: 0 4px;
+  border-radius: 8px;
+  font-size: 11px;
+  line-height: 16px;
+}
+
+/* a little to the right, to leave room for the buttons before it */
+.ajs-panel .bio-properties-panel-group-header-buttons .bio-properties-panel-list-badge {
+  margin: 0 3px 0 9px;
+}
+
+/* the name of the section is enough; the label stays for the screen readers */
+.ajs-panel [data-entry-id="documentation"] .bio-properties-panel-label,
+.ajs-panel [data-entry-id="model-documentation"] .bio-properties-panel-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* COLORS */
+
+.ajs-color {
+  display: flex;
+  gap: 6px;
+}
+
+.ajs-color-sample {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  padding: 3px;
+  border: 1px solid var(--input-border-color);
+  border-radius: var(--input-border-radius);
+  background: #fff;
+  cursor: pointer;
+}
+
+.ajs-color-sample:disabled {
+  cursor: default;
+}
+
+.ajs-color-sample span {
+  display: block;
+  height: 100%;
+}
+
+.ajs-color-palette {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 4px;
+  margin-top: 6px;
+}
+
+.ajs-color-palette button {
+  height: 20px;
+  border: 1px solid #d0d0d0;
+  border-radius: 2px;
+  cursor: pointer;
+}
+
+.ajs-color-palette button.ajs-color-selected {
+  outline: 2px solid var(--focus-outline-color);
+}
+
+.ajs-color-palette button.ajs-color-reset {
+  grid-column: 1 / -1;
+  height: 26px;
+  background: #fff;
+  color: inherit;
+  font-family: inherit;
+}
+
+/* LISTS: the drop-down lists, and the properties of the model under the field that chooses one */
+
+.ajs-select.bio-properties-panel-input {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  height: var(--input-height);
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.ajs-select.bio-properties-panel-input:disabled {
+  color: var(--input-disabled-color);
+  cursor: default;
+}
+
+.ajs-select > span {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ajs-select::after {
+  content: "";
+  flex: none;
+  border: solid transparent;
+  border-width: 5px 5px 0;
+  border-top-color: var(--bio-text-subtle);
+}
+
+.ajs-select:disabled::after {
+  border-top-color: var(--bio-text-subtlest);
+}
+
+.ajs-suggest-list {
+  position: fixed;
+  z-index: 200;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 4px 0;
+  overflow-y: auto;
+  border: 1px solid var(--input-border-color);
+  border-radius: var(--input-border-radius);
+  background: #fff;
+  box-shadow: 0 2px 6px hsla(0, 0%, 0%, 0.2);
+  list-style: none;
+}
+
+.ajs-suggest-list .ajs-suggest-group {
+  padding: 0;
+  cursor: default;
+}
+
+.ajs-suggest-list .ajs-suggest-group:hover {
+  background: none;
+}
+
+.ajs-suggest-group > span {
+  display: block;
+  padding: 4px 8px 0;
+  color: var(--bio-text-subtle);
+  font-size: 11px;
+}
+
+.ajs-suggest-group li {
+  padding-left: 16px;
+}
+
+/* the current value of the field */
+.ajs-suggest-list .ajs-suggest-current {
+  font-weight: 700;
+}
+
+.ajs-suggest-list ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ajs-suggest-list p {
+  margin: 0;
+  padding: 3px 8px;
+  color: var(--bio-text-subtle);
+}
+
+/* creates the property that is not in the list */
+.ajs-suggest-list .ajs-suggest-new {
+  color: var(--bio-primary);
+}
+
+.ajs-suggest-list .ajs-suggest-new:not(:first-child) {
+  margin-top: 4px;
+  border-top: 1px solid var(--input-border-color);
+}
+
+.ajs-suggest-list li {
+  padding: 3px 8px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.ajs-suggest-list li:hover {
+  background: var(--bio-surface-medium);
+}
+
+.ajs-suggest-list li[aria-selected="true"] {
+  background: var(--bio-primary-surface);
+}
+
+/* PROPERTIES */
+
+/* a text that a double-click changes into a field: at the same place, with the same height */
+.ajs-editable {
+  flex: 1;
+  min-width: 0;
+  height: 22px;
+  padding: 0 7px;
+  border-radius: var(--input-border-radius);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ajs-editable-active {
+  cursor: text;
+}
+
+.ajs-editable-active:hover {
+  background: var(--bio-surface-medium);
+}
+
+.ajs-editable-active:focus-visible {
+  outline: 2px solid var(--focus-outline-color);
+  outline-offset: -2px;
+}
+
+.ajs-editable-empty,
+.ajs-property .bio-properties-panel-input::placeholder {
+  color: var(--bio-text-subtlest);
+  opacity: 1;
+}
+
+.ajs-property-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin: 1px 32px 1px 5px;
+}
+
+/* the error of a value is under it */
+.ajs-property-row > .bio-properties-panel-error {
+  flex: 0 0 100%;
+  order: 1;
+  margin: 2px 0;
+}
+
+.ajs-value-field {
+  display: flex;
+  flex: 1;
+  gap: 3px;
+  min-width: 0;
+}
+
+.ajs-property-row > .ajs-value-field {
+  margin: 0;
+  padding: 0;
+}
+
+.ajs-value-field > .bio-properties-panel-input {
+  flex: 1;
+  min-width: 0;
+  height: 22px;
+}
+
+.ajs-value-field > .ajs-currency {
+  flex: 0 0 60px;
+  padding: 3px 2px;
+}
+
+.ajs-value-field > .ajs-currency-code {
+  flex: 0 0 46px;
+  text-transform: uppercase;
+}
+
+.ajs-value-field > .ajs-currency-code::placeholder {
+  color: var(--bio-text-subtlest);
+}
+
+/* a value that does not match the type of the property */
+.ajs-property .ajs-value-invalid {
+  color: var(--text-error-color);
+}
+
+.ajs-value-link {
+  color: var(--link-color);
+  text-decoration: underline;
+}
+
+.ajs-value-link:focus-visible {
+  outline: 2px solid var(--focus-outline-color);
+  outline-offset: -2px;
+}
+
+.ajs-switch-value {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  height: 22px;
+  padding-left: 7px;
+}
+
+.ajs-switch {
+  position: relative;
+  flex: none;
+  width: 32px;
+  height: 18px;
+  padding: 0;
+  border: none;
+  border-radius: 9px;
+  background: hsl(225, 10%, 62%);
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.ajs-switch::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #fff;
+  transition: left 0.15s;
+}
+
+.ajs-switch[aria-checked="true"] {
+  background: var(--bio-primary);
+}
+
+.ajs-switch[aria-checked="true"]::after {
+  left: 16px;
+}
+
+.ajs-switch:focus-visible {
+  outline: 2px solid var(--focus-outline-color);
+  outline-offset: 2px;
+}
+
+.ajs-switch:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.ajs-property-picker {
+  position: relative;
+  padding: 3px 32px 3px 25px;
+}
+
+/* in the middle of the field */
+.ajs-property-picker > .bio-properties-panel-collapsible-entry-arrow {
+  top: 3px;
+  bottom: 3px;
+  height: auto;
+  pointer-events: none;
+}
+
+.ajs-property-picker .bio-properties-panel-input::placeholder {
+  color: var(--bio-text-subtlest);
+}
+
+.ajs-property-row > .bio-properties-panel-remove-entry {
+  flex: none;
+  margin: 0 0 0 3px;
+  visibility: visible;
+}
+
+/* in the column of the bin of the property */
+.ajs-property-add {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  margin: 0 -27px 0 5px;
+  padding: 0;
+  border: none;
+  background: none;
+}
+
+/* as the bin of the property: with the mouse over it, or the focus in it */
+.ajs-property:not(:hover, :focus-within) .ajs-property-row > .bio-properties-panel-remove-entry,
+.ajs-property:not(:hover, :focus-within) button.ajs-property-add {
+  visibility: hidden;
+}
+
+button.ajs-property-add:hover {
+  background-color: var(--add-entry-hover-background-color);
+  fill: var(--add-entry-hover-fill-color);
+}
+
+/* the values are close to each other, as the rows of the explorer */
+.ajs-property .bio-properties-panel-collapsible-entry-entries {
+  margin-bottom: 6px;
+}
+
+/* the side line goes down to the end of the last value */
+.ajs-property .bio-properties-panel-collapsible-entry-entries::before {
+  bottom: 0;
+}
+
+/* PROPERTIES MANAGER */
+
+/* without property, the buttons stay in their columns */
+.ajs-panel .bio-properties-panel-group-header.empty .bio-properties-panel-add-entry,
+.ajs-panel .bio-properties-panel-group-header.empty .bio-properties-panel-add-entry:hover {
+  margin-right: 5px;
+}
+
+.bio-properties-panel-group-header.empty .ajs-properties-manager-open {
+  margin-right: 60px;
+}
+
+.ajs-properties-manager-open {
+  margin: 5px 0;
+  border-radius: 11px;
+  color: var(--add-entry-fill-color);
+  cursor: pointer;
+}
+
+.ajs-properties-manager-open:hover {
+  background: var(--add-entry-hover-background-color);
+  color: var(--add-entry-hover-fill-color);
+}
+
+.ajs-properties-manager .ajs-properties-manager-content {
+  --font-family: Quicksand, sans-serif;
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0 12px;
+  overflow-y: auto;
+  outline: none;
+  background: none;
+}
+
+.ajs-properties-manager table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+}
+
+.ajs-properties-manager th {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  padding: 8px 0 4px;
+  background: var(--popup-background-color);
+  font-size: 13px;
+  font-weight: 500;
+  text-align: left;
+}
+
+.ajs-properties-manager td {
+  padding: 3px 8px 3px 0;
+  vertical-align: top;
+}
+
+.ajs-properties-manager .bio-properties-panel-input {
+  width: 100%;
+  height: 28px;
+}
+
+.ajs-properties-manager .bio-properties-panel-entry {
+  margin: 0;
+  padding-bottom: 3px;
+}
+
+.ajs-properties-manager .ajs-properties-manager-type {
+  width: 110px;
+}
+
+.ajs-properties-manager .ajs-properties-manager-format {
+  width: 180px;
+}
+
+.ajs-properties-manager-number {
+  display: grid;
+  grid-template-columns: 1fr 70px;
+  gap: 4px;
+}
+
+.ajs-properties-manager-none {
+  display: block;
+  padding: 3px 7px;
+  color: var(--bio-text-subtle);
+}
+
+/* always in sight, under the list */
+.ajs-properties-manager-new {
+  position: sticky;
+  z-index: 1;
+  bottom: 0;
+  padding: 8px 0 12px;
+  background: var(--popup-background-color);
+}
+
+/* in the columns of the list */
+.ajs-properties-manager-new form {
+  display: flex;
+  align-items: flex-start;
+  padding-top: 8px;
+  border-top: 1px solid var(--input-border-color);
+}
+
+.ajs-properties-manager-new form > div {
+  flex: none;
+  padding: 0 8px 0 0;
+}
+
+.ajs-properties-manager-new form > .bio-properties-panel-entry {
+  flex: 1;
+  min-width: 0;
+}
+
+.ajs-properties-manager-new form > .ajs-properties-manager-buttons {
+  display: flex;
+  gap: 6px;
+  justify-content: flex-end;
+  width: 78px;
+  padding: 0;
+}
+
+.ajs-icon-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: none;
+  border-radius: var(--input-border-radius);
+  background: none;
+  color: var(--ajs-icon);
+  fill: currentColor;
+  cursor: pointer;
+}
+
+.ajs-icon-button:hover {
+  background: var(--bio-surface-strong);
+}
+
+.ajs-icon-button-primary {
+  color: var(--bio-primary);
+}
+
+.ajs-properties-manager-add {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 6px;
+  border: none;
+  border-radius: var(--input-border-radius);
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.ajs-properties-manager-add:hover {
+  background: var(--bio-surface-strong);
+}
+
+.ajs-properties-manager .ajs-properties-manager-uses {
+  width: 56px;
+  text-align: center;
+}
+
+.ajs-properties-manager .bio-properties-panel-list-badge {
+  display: inline-block;
+  margin: 6px 0 0;
+}
+
+.ajs-properties-manager .bio-properties-panel-remove-entry {
+  margin: 3px 0 0;
+  visibility: visible;
+  cursor: pointer;
+}
+
+.ajs-properties-manager .ajs-properties-manager-actions {
+  width: 22px;
+}
+
+.ajs-properties-manager td:last-child {
+  padding-right: 0;
+}
+
+/* ANALYSIS */
+
+/* the number of objects is under the number of properties */
+[data-group-id="group-analysis"] .bio-properties-panel-collapsible-entry-header-title {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: space-between;
+  padding-right: 27px;
+}
+
+/* the side line goes down to the end of the last row */
+[data-group-id="group-analysis"] .bio-properties-panel-collapsible-entry-entries::before {
+  bottom: 0;
+}
+
+.ajs-analysis-list {
+  margin: 0;
+  padding: 0 8px 0 4px;
+  list-style: none;
+}
+
+.ajs-analysis-list button {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  height: 24px;
+  padding: 0 4px;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+
+.ajs-analysis-list button:hover {
+  background: var(--bio-surface-medium);
+}
+
+.ajs-analysis-list button:focus-visible {
+  outline: 2px solid var(--focus-outline-color);
+  outline-offset: -2px;
+}
+
+.ajs-analysis-list svg {
+  flex: none;
+}
+
+.ajs-analysis-list span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* MODEL */
+
+.ajs-model .bio-properties-panel-scroll-container {
+  display: flex;
+  flex-direction: column;
+}
+
+.ajs-model .bio-properties-panel-group {
+  flex: none;
+}
+
+/* the tree takes the height the other sections leave, and scrolls by itself */
+.ajs-model [data-group-id="group-explorer"]:has(> .open) {
+  border-bottom: none; /* it ends with the panel */
+  display: flex;
+  flex: 1 0 240px;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.ajs-model [data-group-id="group-explorer"] > .bio-properties-panel-group-entries.open {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  padding-bottom: 0;
+}
+
+.ajs-model-filter {
+  flex: none;
+  padding: 8px 10px 4px;
+}
+
+.ajs-model-filter .bio-properties-panel-input {
+  width: 100%;
+  height: var(--input-height);
+  padding: 3px 6px;
+  border: 1px solid var(--input-border-color);
+  border-radius: var(--input-border-radius);
+}
+
+.ajs-model-empty {
+  flex: 100;
+  margin: 12px;
+  color: var(--description-color);
+}
+
+.ajs-tree {
+  flex: 1;
+  min-height: 0;
+  padding: 4px 0;
+  overflow: auto;
+}
+
+.ajs-tree-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: max-content;
+  min-width: 100%;
+  height: 24px;
+  padding-right: 5px;
+  cursor: default;
+  user-select: none;
+}
+
+.ajs-tree-row:hover {
+  background: var(--bio-surface-medium);
+}
+
+.ajs-tree-row:focus-visible {
+  outline: 2px solid var(--focus-outline-color);
+  outline-offset: -2px;
+}
+
+.ajs-tree-row.ajs-tree-selected {
+  background: var(--bio-primary-surface);
+}
+
+.ajs-tree-row svg {
+  flex: none;
+}
+
+.ajs-tree-arrow {
+  display: flex;
+  flex: none;
+  width: 16px;
+  fill: var(--arrow-fill-color);
+}
+
+.ajs-tree-label {
+  white-space: nowrap;
+}
+
+/* the bin of a folder, at the right of the panel even when a longer name makes the tree scroll */
+.ajs-tree-remove {
+  position: sticky;
+  right: 5px;
+  flex: none;
+  margin: 0 0 0 auto;
+  cursor: pointer;
+}
+
+.ajs-tree-row:hover .ajs-tree-remove {
+  visibility: visible;
+}
+
+.ajs-tree-remove:disabled {
+  fill: var(--bio-text-subtlest);
+  background: none;
+  cursor: default;
+}
+
+.ajs-name-input {
+  flex: 1;
+  min-width: 80px;
+  height: 22px;
+  padding: 0 4px;
+  border: 1px solid var(--input-border-color);
+  border-radius: var(--input-border-radius);
+}
+
+/* in no view */
+.ajs-tree-unused .ajs-tree-label {
+  color: var(--bio-text-subtlest);
+}
+
+/* the view on the canvas */
+.ajs-tree-opened .ajs-tree-label {
+  font-weight: 700;
+}
