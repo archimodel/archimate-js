@@ -4,6 +4,10 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## Unreleased
+
+* `FIX`: undo of a move, a nesting or a removal puts the nodes and the connexions back at their place in the XML, whose order is the drawing order; they went after the others
+
 ## 0.6.2
 
 * `FEAT`: a new element, relationship, node, connection, model or view gets `id-` and a UUID v4 (`crypto.randomUUID()`, `lib/util/IdUtil.js`), unique in a whole repository of models; the short random ids of the `ids` library could collide. Loaded objects keep their identifiers
