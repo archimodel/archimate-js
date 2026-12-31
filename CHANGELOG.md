@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * `FEAT`: viewpoint of a view (`viewpoint` of the exchange format), chosen in "Details" among the 25 example viewpoints of ArchiMate 3.2 (`lib/metamodel/Viewpoints.js`): the palette only keeps its elements, and the other elements of the view are drawn semi-transparent (`lib/features/viewpoint`)
 * `FEAT`: Quicksand is in the package (`assets/quicksand-font`, SIL Open Font License): the styles load nothing from Google Fonts nor Adobe Fonts any more, and the menus and the search use it too
 * `CHORE`: example page (`npm start`): a new model, open an XML file, export to XML, SVG and PNG, grid (`diagram-js-grid`), minimap (`diagram-js-minimap`), full screen, open and close the panels
+* `FIX`: undo of a move, a nesting or a removal puts the nodes and the connexions back at their place in the XML, whose order is the drawing order; they went after the others
 
 ## 0.6.2
 
