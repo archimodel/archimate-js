@@ -1,6 +1,6 @@
 /**
  * How to use archimate-js in a page: an empty view to draw on, a model opened from an XML
- * file, exports, a grid, a minimap, and the "Model" and "Details" panels.
+ * file, a tab for each open view, exports, a grid, a minimap, and the "Model" and "Details" panels.
  *
  * `npm start`, then http://localhost:5174/example/index.html
  */
@@ -9,6 +9,7 @@ import MinimapModule from 'diagram-js-minimap';
 
 import Modeler from '../lib/Modeler';
 import ModelPanelModule from '../lib/features/model-panel';
+import ViewTabsModule from '../lib/features/view-tabs';
 
 import { download, toPNG, toStandaloneSVG } from './export';
 
@@ -16,7 +17,8 @@ const byId = (id) => document.getElementById(id);
 
 const modeler = new Modeler({
   container: '#canvas',
-  additionalModules: [ ModelPanelModule, GridModule, MinimapModule ],
+  additionalModules: [ ModelPanelModule, ViewTabsModule, GridModule, MinimapModule ],
+  viewTabs: { parent: '#tabs' },
   modelPanel: { parent: '#model' },
   propertiesPanel: { parent: '#details' }
 });
@@ -66,6 +68,9 @@ byId('file').addEventListener('change', ({ target }) => {
     showWholeView();
   });
 });
+
+// the other views of the model
+modeler.on('view.opened', showWholeView);
 
 // the whole view, beside the palette and not under it
 function showWholeView() {
