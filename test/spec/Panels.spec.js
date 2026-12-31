@@ -4,7 +4,7 @@ import { userEvent } from 'vitest/browser';
 import Modeler from '../../lib/Modeler';
 import NavigatedViewer from '../../lib/NavigatedViewer';
 import ModelPanelModule from '../../lib/features/model-panel';
-import { createTree, filterTree } from '../../lib/features/model-panel/ModelTree';
+import { createLayerTree, createTree, filterTree } from '../../lib/features/model-panel/ModelTree';
 import { getConceptProperties, getElements, getPropertyNames, getRelationships } from '../../lib/util/ModelUtil';
 import { getPropertyFormat, getPropertyType } from '../../lib/metamodel/PropertyTypes';
 import { getShownConcepts, isElementShown, isRelationshipShown } from '../../lib/util/UsageUtil';
@@ -113,8 +113,25 @@ describe('model tree', () => {
     return createTree(diagram.getModel());
   }
 
-  it('files the objects of a model without folders by layer', async () => {
-    expect(outline(await tree(unusedModel))).toEqual([
+  async function layerTree(xml) {
+    const { diagram } = await open(xml);
+    return createLayerTree(diagram.getModel());
+  }
+
+  it('has no folder of its own: the objects in no folder are at the root', async () => {
+    const xml = simpleModel.replace('<views>',
+      '<organizations><item><label>Mine</label><item identifierRef="actor"/></item></organizations><views>');
+    const others = [
+      'Application Component', 'Application View', 'Assignment [Business Actor -> Business Role]', 'Business Role',
+      'Main View', 'Node', 'Serving [Application Component -> System Software]', 'System Software'
+    ];
+
+    expect(outline(await tree(simpleModel)).sort()).toEqual([ ...others, 'Business Actor' ].sort());
+    expect(outline(await tree(xml))).toEqual([ { Mine: [ 'Business Actor' ] }, ...others ]);
+  });
+
+  it('files the objects by layer', async () => {
+    expect(outline(await layerTree(unusedModel))).toEqual([
       { 'Strategy': [] },
       { 'Business': [ 'Business Actor', 'Business Role' ] },
       { 'Application': [ 'Application Component' ] },
@@ -132,7 +149,7 @@ describe('model tree', () => {
   });
 
   it('shows the folders of the model', async () => {
-    const folders = outline(await tree(organizationModel)).map(folder => Object.keys(folder)[0]);
+    const folders = outline(await tree(organizationModel)).filter(node => typeof node === 'object').map(folder => Object.keys(folder)[0]);
 
     expect(folders.slice(0, 2)).toEqual([ 'Business Layer', 'Relations' ]);
     expect(folders).not.toContain('Strategy');
@@ -154,7 +171,7 @@ describe('model tree', () => {
   });
 
   it('filters by name and by type, without accents nor case', async () => {
-    const nodes = await tree(unusedModel.replace('Business Role', 'Rôle'));
+    const nodes = await layerTree(unusedModel.replace('Business Role', 'Rôle'));
 
     expect(outline(filterTree(nodes, 'ROLE'))).toEqual([
       { 'Business': [ 'Rôle' ] },
@@ -236,11 +253,122 @@ describe('Model panel', () => {
     expect(panels.row('actor').className).not.toContain('ajs-tree-unused');
   });
 
-  it('opens a view with a double-click', async () => {
+  it.each([ 'layer', 'folder' ])('renames an object with a double-click (by %s)', async (grouping) => {
+    const panels = await open(simpleModel);
+    const input = () => panels.model.querySelector('.ajs-name-input');
+    const label = (id) => panels.row(id).querySelector('.ajs-tree-label').textContent;
+    await panels.click(panels.model.querySelector(`[data-grouping=${ grouping }]`));
+    const before = await save(panels.diagram);
+
+    async function rename(id, oldName, keys) {
+      await userEvent.dblClick(panels.row(id));
+      await rendered();
+      expect(document.activeElement).toBe(input());
+      expect(input().value).toBe(oldName);
+      await userEvent.keyboard(keys);
+      await rendered();
+      expect(input()).toBeNull();
+      expect(document.activeElement).toBe(panels.row(id));
+    }
+
+    await rename('actor', 'Business Actor', 'Customer{Enter}');
+    expect(label('actor')).toBe('Customer');
+    expect(panels.element('view-1-actor').name).toBe('Customer');
+
+    // a view, without opening it
+    await rename('view-2', 'Application View', 'Applications{Enter}');
+    expect(label('view-2')).toBe('Applications');
+    expect(panels.get('canvas').getRootElement().businessObject.id).toBe('view-1');
+
+    // only the name of a relationship, not its ends
+    await rename('serving', '', 'Uses{Enter}');
+    expect(label('serving')).toBe('Uses [Application Component -> System Software]');
+    await save(panels.diagram);
+    await rename('serving', 'Uses', '{Backspace}{Enter}');
+    expect(label('serving')).toBe('Serving [Application Component -> System Software]');
+
+    const xml = await save(panels.diagram);
+    await rename('role', 'Business Role', '{Backspace}{Enter}');
+    await rename('role', 'Business Role', 'Other{Escape}');
+    expect(await save(panels.diagram)).toBe(xml);
+
+    [ 1, 2, 3, 4 ].forEach(() => panels.get('commandStack').undo());
+    expect(await save(panels.diagram)).toBe(before);
+  });
+
+  it.each([ [ 'with views', true ], [ 'without views', false ] ])('creates a view (model %s)', async (name, hasViews) => {
+    const panels = await open(simpleModel);
+    const model = panels.diagram.getModel();
+    const add = () => panels.model.querySelector('.ajs-tree-add');
+    const input = () => panels.model.querySelector('.ajs-name-input');
+
+    if (!hasViews) {
+      delete model.views;
+    }
+
+    const views = () => hasViews || model.views ? createLayerTree(model).at(-1).children.map(node => node.label) : [];
+    const existing = views();
+
+    // only on the folder of the views
+    expect(panels.model.querySelectorAll('.ajs-tree-add')).toHaveLength(1);
+    expect(add().closest('.ajs-tree-row').textContent).toBe('Views');
+
+    await userEvent.click(add());
+    await userEvent.keyboard('Other{Escape}');
+    await userEvent.click(add());
+    await userEvent.keyboard('{Enter}');
+    await rendered();
+    expect(input()).toBeNull();
+    expect(views()).toEqual(existing);
+
+    // the user types at once
+    await userEvent.click(add());
+    await userEvent.keyboard('Zones{Enter}');
+    await rendered();
+    expect(views()).toEqual([ ...existing, 'Zones' ]);
+    expect(input()).toBeNull();
+
+    const view = model.views.diagrams.view.at(-1);
+    expect(panels.row(view.id).getAttribute('aria-selected')).toBe('true');
+    expect(document.activeElement).toBe(panels.row(view.id));
+    expect(panels.field('name').value).toBe('Zones');
+    await save(panels.diagram);
+
+    // open, and closed by undo
+    expect(panels.get('canvas').getRootElement().businessObject).toBe(view);
+    panels.get('commandStack').undo();
+    await rendered();
+    expect(views()).toEqual(existing);
+    expect(panels.row(view.id)).toBeNull();
+    expect(panels.get('canvas').getRootElement().businessObject.id).toBe('view-1');
+
+    panels.get('commandStack').redo();
+    await rendered();
+    await panels.click(panels.row(view.id).querySelector('.ajs-tree-open'));
+    expect(panels.get('canvas').getRootElement().businessObject).toBe(view);
+    expect((await open(await save(panels.diagram))).row(view.id)).not.toBeNull();
+  });
+
+  it('does not rename an object in a viewer', async () => {
+    const panels = await open(simpleModel, NavigatedViewer);
+
+    await userEvent.dblClick(panels.row('actor'));
+    await rendered();
+    expect(panels.model.querySelector('.ajs-name-input')).toBeNull();
+
+    expect(panels.model.querySelector('.ajs-tree-add')).toBeNull();
+
+    // there, it opens a view
+    await userEvent.dblClick(panels.row('view-2'));
+    await rendered();
+    expect(panels.get('canvas').getRootElement().businessObject.id).toBe('view-2');
+  });
+
+  it('opens a view with its button', async () => {
     const panels = await open(simpleModel);
 
-    panels.row('view-2').dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
-    await rendered();
+    expect(panels.row('view-1').querySelector('.ajs-tree-open')).toBeNull();
+    await panels.click(panels.row('view-2').querySelector('.ajs-tree-open'));
 
     expect(panels.get('canvas').getRootElement().businessObject.id).toBe('view-2');
     expect(panels.field('name').value).toBe('Application View');
@@ -293,11 +421,65 @@ describe('Model panel', () => {
     expect(getConceptProperties(panels.diagram.getModel())).toEqual([]);
   });
 
+  it('shows the objects by layer', async () => {
+    const panels = await open(organizationModel.replace('Business Layer', 'Sales'));
+    const before = await save(panels.diagram);
+    const tab = (value) => panels.model.querySelector(`[role=tab][data-grouping=${ value }]`);
+    const current = () => panels.model.querySelector('[role=tab][aria-selected=true]').dataset.grouping;
+    const folders = () => [ ...panels.model.querySelectorAll('[aria-level="1"] .ajs-tree-label') ].map(node => node.textContent);
+
+    expect(current()).toBe('layer');
+    expect(panels.model.querySelector('.ajs-tabs-add')).toBeNull();
+    await userEvent.click(tab('folder'));
+    await rendered();
+    expect(folders()).toContain('Sales');
+
+    await panels.click(panels.row('ba1'));
+    await userEvent.click(tab('layer'));
+    await rendered();
+    expect(folders()).toEqual([
+      'Strategy', 'Business', 'Application', 'Technology & Physical', 'Motivation', 'Implementation & Migration',
+      'Other', 'Relations', 'Views'
+    ]);
+    expect(panels.row('ba1').getAttribute('aria-selected')).toBe('true');
+
+    // each object once
+    const { length } = panels.model.querySelectorAll('[data-object-id]');
+    const model = panels.diagram.getModel();
+    expect(createLayerTree(model).flatMap(node => node.children)).toHaveLength(length);
+    expect(length).toBe(getElements(model).length + getRelationships(model).length + (model.views ? model.views.diagrams.view.length : 0));
+
+    // these folders do not change
+    const business = [ ...panels.model.querySelectorAll('[aria-expanded]') ].find(node => node.textContent === 'Business');
+    expect(panels.model.querySelector('.ajs-tree-remove')).toBeNull();
+    business.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
+    await rendered();
+    expect(panels.model.querySelector('.ajs-name-input')).toBeNull();
+    expect(await save(panels.diagram)).toBe(before);
+
+    // another model keeps the choice
+    await panels.diagram.importXML(simpleModel);
+    await rendered();
+    expect(current()).toBe('layer');
+    tab('layer').focus();
+    await userEvent.keyboard('{ArrowRight}');
+    await rendered();
+    expect(current()).toBe('folder');
+    expect(document.activeElement).toBe(tab('folder'));
+    expect(panels.model.querySelector('.ajs-tabs-add')).not.toBeNull();
+  });
+
   describe('folders', () => {
     const labels = (panels) => outline(createTree(panels.diagram.getModel()));
     const row = (panels, name) => [ ...panels.model.querySelectorAll('[aria-expanded]') ]
       .find(node => node.querySelector('.ajs-tree-label')?.textContent === name);
     const bin = (panels, name) => row(panels, name).querySelector('.ajs-tree-remove');
+
+    async function openFolders(xml, Diagram) {
+      const panels = await open(xml, Diagram);
+      await panels.click(panels.model.querySelector('[data-grouping=folder]'));
+      return panels;
+    }
 
     async function rename(panels, name, newName, key = 'Enter') {
       row(panels, name).dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
@@ -316,7 +498,7 @@ describe('Model panel', () => {
       '<item><label>Sales</label><item identifierRef="ba1"/></item>');
 
     it('renames a folder', async () => {
-      const panels = await open(nested);
+      const panels = await openFolders(nested);
       const before = await save(panels.diagram);
 
       await rename(panels, 'Sales', 'Marketing');
@@ -330,36 +512,85 @@ describe('Model panel', () => {
       expect(await save(panels.diagram)).toBe(before);
     });
 
-    it('renames a default folder: the folders are saved in the model', async () => {
-      const panels = await open(simpleModel);
+    it('creates folders', async () => {
+      const panels = await openFolders(simpleModel);
       const before = await save(panels.diagram);
-      const tree = labels(panels);
+      const add = () => panels.model.querySelector('.ajs-tabs-add');
+      const input = () => panels.model.querySelector('.ajs-name-input');
+      const folders = () => labels(panels).filter(node => typeof node === 'object');
 
-      await rename(panels, 'Business', 'Sales');
-      const expected = tree.map(folder => folder.Business ? { Sales: folder.Business } : folder);
-      expect(labels(panels)).toEqual(expected);
+      expect(folders()).toEqual([]);
+
+      // the user types at once
+      await userEvent.click(add());
+      await userEvent.keyboard('Sales{Enter}');
+      await rendered();
+      expect(folders()).toEqual([ { Sales: [] } ]);
+      expect(input()).toBeNull();
+      expect(document.activeElement).toBe(row(panels, 'Sales'));
+
+      await userEvent.click(add());
+      await userEvent.keyboard('Views{Enter}');
+      await rendered();
+
+      // in another one: with its button, then with the keyboard
+      await userEvent.click(row(panels, 'Sales').querySelector('.ajs-tree-add'));
+      await userEvent.keyboard('Europe{Enter}');
+      await rendered();
+      expect(document.activeElement).toBe(row(panels, 'Europe'));
+      await userEvent.keyboard('+');
+      await rendered();
+      await userEvent.keyboard('France{Enter}');
+      await rendered();
+
+      const expected = [ { Sales: [ { Europe: [ { France: [] } ] } ] }, { Views: [] } ];
+      expect(folders()).toEqual(expected);
+      expect(row(panels, 'France').getAttribute('aria-level')).toBe('3');
 
       const xml = await save(panels.diagram);
-      const reopened = await open(xml);
-      expect(labels(reopened)).toEqual(expected);
 
-      panels.get('commandStack').undo();
-      expect(await save(panels.diagram)).toBe(before);
-      panels.get('commandStack').redo();
+      // not without a name
+      await userEvent.click(add());
+      await rendered();
+      expect(input()).not.toBeNull();
+      await userEvent.keyboard('{Enter}');
+      await rendered();
+      await userEvent.click(add());
+      await userEvent.keyboard('Other{Escape}');
+      await rendered();
+      expect(input()).toBeNull();
       expect(await save(panels.diagram)).toBe(xml);
+
+      [ 1, 2, 3, 4 ].forEach(() => panels.get('commandStack').undo());
+      expect(await save(panels.diagram)).toBe(before);
+      [ 1, 2, 3, 4 ].forEach(() => panels.get('commandStack').redo());
+      expect(await save(panels.diagram)).toBe(xml);
+
+      const reopened = await open(xml);
+      expect(labels(reopened).slice(0, 2)).toEqual(expected);
     });
 
-    it('keeps in a renamed folder the objects shown in it because of its name', async () => {
-      const panels = await open(simpleModel.replace('<views>',
-        '<organizations><item><label>Business</label><item identifierRef="actor"/></item></organizations><views>'));
+    it('creates the first folder of an empty model, and one in a filtered tree', async () => {
+      const panels = await openFolders(simpleModel);
+      await panels.diagram.createNewModel();
+      await rendered();
+      expect(panels.model.querySelector('.ajs-model-empty')).toBeNull();
 
-      await rename(panels, 'Business', 'Sales');
-      expect(labels(panels)[0]).toEqual({ Sales: [ 'Business Actor', 'Business Role' ] });
-      await save(panels.diagram);
+      const filter = panels.model.querySelector('input[type=search]');
+      filter.value = 'zzz';
+      filter.dispatchEvent(new Event('input', { bubbles: true }));
+      await rendered();
+      expect(panels.model.querySelector('.ajs-model-empty')).not.toBeNull();
+
+      await userEvent.click(panels.model.querySelector('.ajs-tabs-add'));
+      await userEvent.keyboard('Sales{Enter}');
+      await rendered();
+      expect(filter.value).toBe('');
+      expect(row(panels, 'Sales')).toBeDefined();
     });
 
     it('removes a folder, and not its objects', async () => {
-      const panels = await open(nested);
+      const panels = await openFolders(nested);
       const before = await save(panels.diagram);
       const count = (await save(panels.diagram)).match(/<element /g).length;
 
@@ -368,9 +599,10 @@ describe('Model panel', () => {
       expect(row(panels, 'Business Layer').getAttribute('aria-expanded')).toBe('true');
       expect(labels(panels)[0]['Business Layer']).toHaveLength(2);
 
-      // no folder above it: the default folder
+      // no folder above it: at the root
       await panels.click(bin(panels, 'Business Layer'));
-      expect(labels(panels).find(folder => folder.Business).Business).toHaveLength(2);
+      expect(row(panels, 'Business Layer')).toBeUndefined();
+      expect(labels(panels).filter(node => typeof node === 'string').length).toBeGreaterThanOrEqual(2);
       expect((await save(panels.diagram)).match(/<element /g)).toHaveLength(count);
 
       panels.get('commandStack').undo();
@@ -378,21 +610,8 @@ describe('Model panel', () => {
       expect(await save(panels.diagram)).toBe(before);
     });
 
-    it('removes empty default folders, but not the ones that hold objects', async () => {
-      const panels = await open(simpleModel);
-
-      expect(bin(panels, 'Business').disabled).toBe(true);
-      await panels.click(bin(panels, 'Strategy'));
-      await panels.click(bin(panels, 'Motivation'));
-
-      const names = labels(panels).map(folder => Object.keys(folder)[0]);
-      expect(names).toHaveLength(7);
-      expect(names).not.toContain('Strategy');
-      await save(panels.diagram);
-    });
-
     it('removes the last folder of the model', async () => {
-      const panels = await open(simpleModel.replace('<views>',
+      const panels = await openFolders(simpleModel.replace('<views>',
         '<organizations><item><label>Mine</label><item identifierRef="actor"/></item></organizations><views>'));
 
       await panels.click(bin(panels, 'Mine'));
@@ -400,21 +619,24 @@ describe('Model panel', () => {
     });
 
     it('renames the whole folder when the tree is filtered', async () => {
-      const panels = await open(simpleModel);
+      const panels = await openFolders(nested);
+      const before = await save(panels.diagram);
       const filter = panels.model.querySelector('input[type=search]');
-      filter.value = 'actor';
+      filter.value = panels.diagram.getModel().elements.element.find(({ id }) => id === 'ba1').name;
       filter.dispatchEvent(new Event('input', { bubbles: true }));
       await rendered();
 
-      await rename(panels, 'Business', 'Sales');
-      expect(labels(panels)[1]).toEqual({ Sales: [ 'Business Actor', 'Business Role' ] });
+      await rename(panels, 'Sales', 'Marketing');
+      expect(await save(panels.diagram)).toBe(before.replace('Sales', 'Marketing'));
     });
 
     it('are read-only in a viewer', async () => {
-      const panels = await open(simpleModel, NavigatedViewer);
+      const panels = await openFolders(nested, NavigatedViewer);
 
-      expect(bin(panels, 'Business')).toBeNull();
-      row(panels, 'Business').dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
+      expect(row(panels, 'Sales')).toBeDefined();
+      expect(panels.model.querySelector('.ajs-tree-actions, .ajs-tabs-add')).toBeNull();
+      row(panels, 'Sales').dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
+      row(panels, 'Sales').dispatchEvent(new KeyboardEvent('keydown', { key: '+', bubbles: true }));
       await rendered();
       expect(panels.model.querySelector('.ajs-name-input')).toBeNull();
     });
@@ -1161,7 +1383,7 @@ describe('Details panel', () => {
     expect(fields.every(field => field.disabled)).toBe(true);
     expect(panels.field('model-documentation').disabled).toBe(true);
 
-    expect(panels.model.querySelector('.ajs-edit-button')).toBeNull();
+    expect(panels.model.querySelector('.ajs-edit-button:not(.ajs-tree-open)')).toBeNull();
     panels.model.querySelector('.ajs-panel-name').dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
     await rendered();
     expect(panels.model.querySelector('.ajs-name-input')).toBeNull();

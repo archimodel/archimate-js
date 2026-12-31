@@ -30,21 +30,6 @@
     <relationship xsi:type="Serving" identifier="serving" source="app" target="system-software" />
     <relationship xsi:type="Composition" identifier="composition" source="app" target="interface" />
   </relationships>
-  <organizations>
-    <item>
-      <label>Business</label>
-      <item>
-        <label>Sales</label>
-        <item identifierRef="actor" />
-      </item>
-      <item identifierRef="role" />
-    </item>
-    <item>
-      <label>Views</label>
-      <item identifierRef="view-1" />
-      <item identifierRef="view-2" />
-    </item>
-  </organizations>
   <views>
     <diagrams>
       <view xsi:type="Diagram" identifier="view-1">

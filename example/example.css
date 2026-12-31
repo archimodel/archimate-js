@@ -64,9 +64,16 @@ main {
   min-height: 0;
 }
 
+#views {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
 #canvas {
   flex: 1;
-  min-width: 0;
+  min-height: 0;
 }
 
 /* a closed panel is opened again with its button: no bar on the side */

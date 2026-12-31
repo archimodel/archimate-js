@@ -10,6 +10,7 @@ ArchiMate® is a registered trademark of [The Open Group](https://www.opengroup.
 * Import/export ArchiMate® 3.2 models in the [ArchiMate Model Exchange File Format](https://www.opengroup.org/xsd/archimate/) of The Open Group (validated against its XSD 3.1 schemas, see `resources/xsd`)
 
 * Optional panels, built on [@bpmn-io/properties-panel](https://github.com/bpmn-io/properties-panel): "Model" (name, documentation, properties, tree of the folders, elements, relationships and views) and "Details" (attributes of the selection)
+* Optional tabs of the open views
 
 ## Panels
 
@@ -29,6 +30,8 @@ const modeler = new Modeler({
 ```
 
 `lib/features/properties-panel` alone gives the "Details" panel. The panels stand at the right of the canvas; their left edge changes their width. In a `Viewer`, they are read-only. As in bpmn-js-properties-panel, `propertiesPanel.registerProvider` adds groups to "Details".
+
+`lib/features/view-tabs` gives a tab to each open view, in the node `viewTabs: { parent: '#tabs' }`. `modeler.showView(view)` shows a view and keeps the other ones, with their zoom and one history of the changes for all; `modeler.openView(view)` only keeps the view it opens, and empties the history.
 
 The page in `example/` (`npm start`) shows archimate-js on its own: an empty view, buttons for a new model, to open an XML file, to export to XML, SVG and PNG, to show a grid and a minimap, for the full screen, and to open or close the panels. The grid and the minimap are two modules of bpmn.io, to install and to add to `additionalModules`: [diagram-js-grid](https://github.com/bpmn-io/diagram-js-grid) and [diagram-js-minimap](https://github.com/bpmn-io/diagram-js-minimap).
 

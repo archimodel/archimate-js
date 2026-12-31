@@ -90,11 +90,12 @@
   border-radius: 50%;
   background: none;
   color: var(--ajs-icon);
+  fill: currentColor;
   cursor: pointer;
   opacity: 0;
 }
 
-:is(.ajs-model-title, .ajs-property-row):hover .ajs-edit-button,
+:is(.ajs-model-title, .ajs-property-row, .ajs-tree-row, .ajs-view-tab):hover .ajs-edit-button,
 .ajs-edit-button:focus-visible {
   opacity: 1;
 }
@@ -892,16 +893,13 @@ button.ajs-property-add:hover {
 }
 
 .ajs-model-filter {
+  display: flex;
   flex: none;
-  padding: 8px 10px 4px;
 }
 
-.ajs-model-filter .bio-properties-panel-input {
-  width: 100%;
-  height: var(--input-height);
-  padding: 3px 6px;
-  border: 1px solid var(--input-border-color);
-  border-radius: var(--input-border-radius);
+.ajs-model-filter > input {
+  flex: 1;
+  min-width: 0;
 }
 
 .ajs-model-empty {
@@ -957,23 +955,23 @@ button.ajs-property-add:hover {
   white-space: nowrap;
 }
 
-/* the bin of a folder, at the right of the panel even when a longer name makes the tree scroll */
-.ajs-tree-remove {
+/* the buttons of a folder, at the right of the panel even when a longer name makes the tree scroll */
+.ajs-tree-actions {
   position: sticky;
   right: 5px;
+  display: flex;
   flex: none;
-  margin: 0 0 0 auto;
+  gap: 5px;
+  margin-left: auto;
+}
+
+.ajs-tree-actions .ajs-tree-remove {
+  margin: 0;
   cursor: pointer;
 }
 
 .ajs-tree-row:hover .ajs-tree-remove {
   visibility: visible;
-}
-
-.ajs-tree-remove:disabled {
-  fill: var(--bio-text-subtlest);
-  background: none;
-  cursor: default;
 }
 
 .ajs-name-input {
