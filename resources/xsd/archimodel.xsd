@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
   ArchiModel extension attributes for the ArchiMate Model Exchange File Format.
-  The exchange format allows attributes from other namespaces on the model, view nodes
+  The exchange format allows attributes from other namespaces on the model, property
+  definitions, view nodes
   and connections (xs:anyAttribute namespace="##other" processContents="strict"),
   so each of them must be declared here.
 -->
@@ -17,6 +18,30 @@
             <xs:restriction base="xs:token">
                 <xs:enumeration value="remove"/>
                 <xs:enumeration value="keep"/>
+            </xs:restriction>
+        </xs:simpleType>
+    </xs:attribute>
+
+    <xs:attribute name="dataType">
+        <xs:annotation>
+            <xs:documentation>On a property definition: its type, when the exchange format does not have it. "integer" with the type "number", "url" with the type "string".</xs:documentation>
+        </xs:annotation>
+        <xs:simpleType>
+            <xs:restriction base="xs:token">
+                <xs:enumeration value="integer"/>
+                <xs:enumeration value="url"/>
+            </xs:restriction>
+        </xs:simpleType>
+    </xs:attribute>
+
+    <xs:attribute name="format">
+        <xs:annotation>
+            <xs:documentation>On a property definition: how its values are shown, not how they are saved. A date, or a number: "# ##0,00" for 1 234,50; "#" after the decimal separator: the decimals of the value.</xs:documentation>
+        </xs:annotation>
+        <xs:simpleType>
+            <xs:restriction base="xs:string">
+                <xs:pattern value="YYYY-MM-DD|DD/MM/YYYY|MM/DD/YYYY|D MMM YYYY"/>
+                <xs:pattern value="(#[ ,]##)?0[.,](#|0{0,4})"/>
             </xs:restriction>
         </xs:simpleType>
     </xs:attribute>
