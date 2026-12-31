@@ -49,6 +49,11 @@
           "type": "String"
         },
         {
+          "name": "figure",
+          "isAttr": true,
+          "type": "String"
+        },
+        {
           "name": "labelX",
           "isAttr": true,
           "type": "Integer"

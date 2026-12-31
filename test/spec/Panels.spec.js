@@ -739,7 +739,7 @@ describe('Details panel', () => {
     expect(panels.groups()).toEqual([ 'general', 'documentation', 'properties' ]);
 
     await panels.select('view-1-actor');
-    expect(panels.groups()).toEqual([ 'general', 'documentation', 'appearance', 'properties', 'analysis' ]);
+    expect(panels.groups()).toEqual([ 'general', 'documentation', 'figure', 'appearance', 'properties', 'analysis' ]);
     expect(panels.field('fillColor')).not.toBeNull();
 
     await panels.select('view-1-serving');
@@ -871,6 +871,43 @@ describe('Details panel', () => {
     expect(panels.element('view-1-actor').style.fontStyle).toBe('bold');
 
     await save(panels.diagram);
+  });
+
+  it('changes the figure of an element', async () => {
+    const panels = await open(simpleModel);
+    const button = (figure) => panels.details.querySelector(`.ajs-figures [data-figure="${ figure }"]`);
+    const pressed = () => [ 'box', 'icon' ].filter(figure => button(figure).getAttribute('aria-pressed') === 'true');
+
+    // the section is closed at first
+    await panels.select('view-1-actor');
+    expect(button('icon').checkVisibility()).toBe(false);
+    await panels.click(panels.details.querySelector('[data-group-id="group-figure"] .bio-properties-panel-group-header'));
+
+    expect(pressed()).toEqual([ 'box' ]);
+    expect(button('box').querySelectorAll('path').length).toBeGreaterThan(1);
+    expect(button('icon').querySelectorAll('path').length).toBeGreaterThan(0);
+
+    await userEvent.click(button('icon'));
+    await rendered();
+    expect(pressed()).toEqual([ 'icon' ]);
+    expect(await save(panels.diagram)).toContain('am:figure="icon"');
+
+    await userEvent.click(button('box'));
+    await rendered();
+    expect(pressed()).toEqual([ 'box' ]);
+    expect(await save(panels.diagram)).not.toContain('am:figure');
+
+    await panels.select('view-1-serving');
+    expect(panels.groups()).not.toContain('figure');
+  });
+
+  it('shows the figure of an element in a viewer, without changing it', async () => {
+    const panels = await open(simpleModel.replace('elementRef="actor"', 'elementRef="actor" am:figure="icon"'), NavigatedViewer);
+    await panels.select('view-1-actor');
+
+    const icon = panels.details.querySelector('[data-figure="icon"]');
+    expect(icon.getAttribute('aria-pressed')).toBe('true');
+    expect(icon.disabled).toBe(true);
   });
 
   describe('properties', () => {

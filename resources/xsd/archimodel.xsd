@@ -57,6 +57,17 @@
         </xs:simpleType>
     </xs:attribute>
 
+    <xs:attribute name="figure">
+        <xs:annotation>
+            <xs:documentation>On the node of an element: "icon" when the icon of the element is drawn in place of the box. Absent: a box with the icon in its corner.</xs:documentation>
+        </xs:annotation>
+        <xs:simpleType>
+            <xs:restriction base="xs:token">
+                <xs:enumeration value="icon"/>
+            </xs:restriction>
+        </xs:simpleType>
+    </xs:attribute>
+
     <xs:attribute name="labelX" type="xs:integer">
         <xs:annotation>
             <xs:documentation>Horizontal middle of the label (the name) of a connection or of a junction, moved by the user.</xs:documentation>
