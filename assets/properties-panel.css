@@ -251,6 +251,48 @@
   white-space: nowrap;
 }
 
+/* FIGURE: the box or the icon of an element */
+
+.ajs-figures {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  padding: 8px 6px;
+}
+
+.ajs-figures button {
+  display: flex;
+  padding: 8px;
+  border: 1px solid var(--input-border-color);
+  border-radius: var(--input-border-radius);
+  background: #fff;
+  cursor: pointer;
+}
+
+.ajs-figures button:hover:not(:disabled) {
+  border-color: var(--bio-primary);
+}
+
+.ajs-figures button:disabled {
+  cursor: default;
+}
+
+.ajs-figures button[aria-pressed="true"] {
+  border-color: var(--bio-primary);
+  background: var(--bio-primary-surface);
+  box-shadow: inset 0 0 0 1px var(--bio-primary);
+}
+
+.ajs-figures button:focus-visible {
+  outline: 2px solid var(--focus-outline-color);
+  outline-offset: 2px;
+}
+
+.ajs-figures svg {
+  width: 100%;
+  height: auto;
+}
+
 /* COLORS */
 
 .ajs-color {
