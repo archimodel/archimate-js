@@ -6,6 +6,7 @@ import NavigatedViewer from '../../lib/NavigatedViewer';
 import ModelPanelModule from '../../lib/features/model-panel';
 import { createLayerTree, createTree, filterTree } from '../../lib/features/model-panel/ModelTree';
 import { getConceptProperties, getElements, getPropertyNames, getRelationships } from '../../lib/util/ModelUtil';
+import { getNameLabel } from '../../lib/util/LabelUtil';
 import { getPropertyFormat, getPropertyType } from '../../lib/metamodel/PropertyTypes';
 import { getShownConcepts, isElementShown, isRelationshipShown } from '../../lib/util/UsageUtil';
 
@@ -744,7 +745,58 @@ describe('Details panel', () => {
 
     await panels.select('view-1-serving');
     expect(panels.field('fillColor')).toBeNull();
-    expect(panels.field('showLabel')).not.toBeNull();
+    expect(panels.field('lineColor')).not.toBeNull();
+    expect(panels.field('showLabel')).toBeNull();
+  });
+
+  it('has an eye that hides the text of a relationship, at the end of its line', async () => {
+    const panels = await open(simpleModel);
+    const eyes = () => [ ...panels.details.querySelectorAll('.ajs-eye-entry .ajs-eye') ];
+    const eye = () => eyes()[0];
+    const line = (id) => panels.field(id).closest('.ajs-eye-entry');
+
+    await panels.select('view-1-actor');
+    expect(eyes()).toHaveLength(0);
+
+    // without a text, then with a name
+    await panels.select('view-1-serving');
+    expect(line('name').contains(eye())).toBe(true);
+    expect(eye().disabled).toBe(true);
+    await panels.type('name', 'uses');
+    expect(eye().disabled).toBe(false);
+    expect(eye().title).toBe('Hide the text on the view');
+
+    const serving = panels.element('view-1-serving');
+
+    await panels.click(eye());
+    expect(serving.businessObject.showLabel).toBe(false);
+    expect(getNameLabel(serving).hidden).toBe(true);
+    expect(eye().title).toBe('Show the text on the view');
+    await panels.click(eye());
+    expect(getNameLabel(serving).hidden).toBe(false);
+
+    // a label takes the place of the name, and the eye; the field keeps the focus
+    await userEvent.click(panels.field('label'));
+    await userEvent.keyboard('calls');
+    await rendered();
+    expect(panels.field('label').value).toBe('calls');
+    expect(document.activeElement).toBe(panels.field('label'));
+    expect(eyes()).toHaveLength(1);
+    expect(line('label').contains(eye())).toBe(true);
+
+    await userEvent.clear(panels.field('label'));
+    await rendered();
+    expect(document.activeElement).toBe(panels.field('label'));
+    expect(line('name').contains(eye())).toBe(true);
+
+    // the lines have the same size, with an eye or not
+    const { left, height } = line('name').getBoundingClientRect();
+    expect(line('label').getBoundingClientRect()).toMatchObject({ left, height });
+
+    const viewer = await open(simpleModel, NavigatedViewer);
+
+    await viewer.select('view-1-serving');
+    expect(viewer.details.querySelector('.ajs-eye')).toBeNull();
   });
 
   it('changes the name, the label and the documentation of an element', async () => {

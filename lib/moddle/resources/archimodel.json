@@ -109,6 +109,12 @@
           "type": "String"
         },
         {
+          "name": "parentRef",
+          "isAttr": true,
+          "type": "Specialization",
+          "isReference": true
+        },
+        {
           "name": "imageRef",
           "isAttr": true,
           "type": "Image",

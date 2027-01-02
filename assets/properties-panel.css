@@ -221,6 +221,7 @@
 
 /* the number of objects of a list */
 .ajs-panel .bio-properties-panel-list-badge,
+.ajs-specializations-manager .bio-properties-panel-list-badge,
 .ajs-properties-manager .bio-properties-panel-list-badge {
   flex: none;
   align-self: center;
@@ -569,13 +570,23 @@
   min-width: 0;
 }
 
-.ajs-icon-button {
-  flex: none;
+/* the eye at the end of the line of a name or a label, as the one of the specialization */
+.ajs-eye-entry {
+  position: relative;
+}
+
+.ajs-eye-entry > .ajs-eye {
+  position: absolute;
+  right: 0;
+  bottom: 2px;
+}
+
+.ajs-eye-entry .bio-properties-panel-input.bio-properties-panel-input {
+  padding-right: 30px;
 }
 
 .ajs-icon-button:disabled {
   opacity: 0.4;
-  background: none;
   cursor: default;
 }
 
@@ -667,7 +678,7 @@
   display: flex;
   flex: none;
   flex-direction: column;
-  width: 250px;
+  width: 280px;
   padding: 8px;
   border-right: 1px solid var(--ajs-panel-border);
 }
@@ -679,6 +690,39 @@
   padding: 0;
   overflow: hidden auto;
   list-style: none;
+}
+
+.ajs-specializations-list .ajs-model-filter {
+  margin-bottom: 8px;
+}
+
+.ajs-specializations-list > p {
+  flex: 1000;
+  margin: 0 6px;
+  color: var(--description-color);
+}
+
+/* as the arrows of the Explorer; no column for them in a list without children */
+.ajs-specializations-arrow {
+  display: none;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 30px;
+  margin-right: -6px;
+  padding: 0;
+  border: none;
+  background: none;
+  fill: var(--arrow-fill-color);
+}
+
+.ajs-specializations-tree .ajs-specializations-arrow {
+  display: flex;
+}
+
+button.ajs-specializations-arrow:enabled {
+  cursor: pointer;
 }
 
 .ajs-specializations-list li {
@@ -779,8 +823,9 @@
   white-space: nowrap;
 }
 
-.ajs-specialization-lock[aria-pressed="true"] {
-  color: var(--bio-primary);
+/* from a parent */
+.ajs-specialization-properties .ajs-inherited {
+  color: var(--bio-text-subtle);
 }
 
 /* COLORS */
@@ -1277,27 +1322,31 @@ button.ajs-property-add:hover {
   padding: 0;
 }
 
+/* as the buttons of the "Properties" section: a blue disc with the mouse over them */
 .ajs-icon-button {
   display: flex;
+  flex: none;
   align-items: center;
   justify-content: center;
-  width: 28px;
-  height: 28px;
+  width: 22px;
+  height: 22px;
+  margin: 3px;
   padding: 0;
   border: none;
-  border-radius: var(--input-border-radius);
+  border-radius: 11px;
   background: none;
-  color: var(--ajs-icon);
+  color: var(--add-entry-fill-color);
   fill: currentColor;
   cursor: pointer;
 }
 
-.ajs-icon-button:hover {
-  background: var(--bio-surface-strong);
+:is(.ajs-icon-button-primary, .ajs-specialization-lock[aria-pressed="true"]) {
+  color: var(--bio-primary);
 }
 
-.ajs-icon-button-primary {
-  color: var(--bio-primary);
+.ajs-icon-button.ajs-icon-button:enabled:hover {
+  background: var(--add-entry-hover-background-color);
+  color: var(--add-entry-hover-fill-color);
 }
 
 .ajs-properties-manager-add {

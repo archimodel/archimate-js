@@ -120,18 +120,21 @@
 
 /* FIELDS */
 
-.ajs-panel .bio-properties-panel-group-entries > .bio-properties-panel-entry {
+.ajs-panel .bio-properties-panel-group-entries > .bio-properties-panel-entry,
+.ajs-panel .ajs-eye-entry > .bio-properties-panel-entry {
   margin: 0;
   padding: 0;
   border-bottom: 1px solid var(--ajs-field-line);
 }
 
 /* the line of the section is enough */
-.ajs-panel .bio-properties-panel-group-entries > .bio-properties-panel-entry:last-child {
+.ajs-panel .bio-properties-panel-group-entries > .bio-properties-panel-entry:last-child,
+.ajs-panel .bio-properties-panel-group-entries > .ajs-eye-entry:last-child > .bio-properties-panel-entry {
   border-bottom-color: transparent;
 }
 
-.ajs-panel .bio-properties-panel-group-entries > .bio-properties-panel-entry:focus-within {
+.ajs-panel .bio-properties-panel-group-entries > .bio-properties-panel-entry:focus-within,
+.ajs-panel .bio-properties-panel-group-entries > .ajs-eye-entry > .bio-properties-panel-entry:focus-within {
   border-bottom-color: var(--bio-primary);
 }
 
@@ -240,19 +243,20 @@
 
 /* MODEL */
 
-.ajs-panel .ajs-model-filter {
+:is(.ajs-panel, .ajs-specializations-manager) .ajs-model-filter {
   padding: 0;
   border-bottom: 1px solid var(--ajs-field-line);
 }
 
-.ajs-panel .ajs-model-filter:focus-within {
+:is(.ajs-panel, .ajs-specializations-manager) .ajs-model-filter:focus-within {
   border-bottom-color: var(--bio-primary);
 }
 
-.ajs-panel .ajs-model-filter .bio-properties-panel-input:not([type="checkbox"]) {
+:is(.ajs-panel, .ajs-specializations-manager) .ajs-model-filter .bio-properties-panel-input.bio-properties-panel-input:not([type="checkbox"]) {
   height: 32px;
   padding: 0 4px 0 6px;
   appearance: none;
+  border-bottom: none;
 }
 
 .ajs-tabs {
