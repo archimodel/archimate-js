@@ -38,6 +38,13 @@
           "type": "String"
         },
         {
+          "name": "am:images",
+          "type": "am:Images",
+          "xml": {
+            "serialize": "property"
+          }
+        },
+        {
           "name": "properties",
           "type": "archimate:Properties",
           "xml": {

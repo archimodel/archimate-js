@@ -1,14 +1,51 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  ArchiModel extension attributes for the ArchiMate Model Exchange File Format.
+  ArchiModel extensions of the ArchiMate Model Exchange File Format.
   The exchange format allows attributes from other namespaces on the model, property
-  definitions, view nodes
-  and connections (xs:anyAttribute namespace="##other" processContents="strict"),
-  so each of them must be declared here.
+  definitions, view nodes and connections (xs:anyAttribute namespace="##other"
+  processContents="strict"), and elements from other namespaces in the model, after its
+  documentation (xs:any), so each of them must be declared here.
 -->
 <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+           xmlns="https://archimodel.net/xsd/1.0/"
            targetNamespace="https://archimodel.net/xsd/1.0/"
+           elementFormDefault="qualified"
            version="1.0">
+
+    <xs:element name="images" type="ImagesType">
+        <xs:annotation>
+            <xs:documentation>In the model, after its documentation: the images its nodes can show in place of the icon of their element.</xs:documentation>
+        </xs:annotation>
+    </xs:element>
+
+    <xs:complexType name="ImagesType">
+        <xs:sequence>
+            <xs:element name="folder" type="ImageFolderType" minOccurs="0" maxOccurs="unbounded"/>
+            <xs:element name="image" type="ImageType" minOccurs="0" maxOccurs="unbounded"/>
+        </xs:sequence>
+    </xs:complexType>
+
+    <xs:complexType name="ImageFolderType">
+        <xs:annotation>
+            <xs:documentation>A folder of images. folderRef, on a folder or on an image: the folder that holds it. Absent: at the root.</xs:documentation>
+        </xs:annotation>
+        <xs:attribute name="identifier" type="xs:ID" use="required"/>
+        <xs:attribute name="name" type="xs:string" use="required"/>
+        <xs:attribute name="folderRef" type="xs:IDREF"/>
+    </xs:complexType>
+
+    <xs:complexType name="ImageType">
+        <xs:annotation>
+            <xs:documentation>The text of the element is an SVG document. A PNG or JPEG image is in an SVG image element, as a data URL.</xs:documentation>
+        </xs:annotation>
+        <xs:simpleContent>
+            <xs:extension base="xs:string">
+                <xs:attribute name="identifier" type="xs:ID" use="required"/>
+                <xs:attribute name="name" type="xs:string" use="required"/>
+                <xs:attribute name="folderRef" type="xs:IDREF"/>
+            </xs:extension>
+        </xs:simpleContent>
+    </xs:complexType>
 
     <xs:attribute name="unusedConcepts">
         <xs:annotation>
@@ -66,6 +103,12 @@
                 <xs:enumeration value="icon"/>
             </xs:restriction>
         </xs:simpleType>
+    </xs:attribute>
+
+    <xs:attribute name="imageRef" type="xs:IDREF">
+        <xs:annotation>
+            <xs:documentation>On the node of an element: the image of the model shown in place of the icon of the element, in the corner of the box or as the figure. Absent: the icon of the element.</xs:documentation>
+        </xs:annotation>
     </xs:attribute>
 
     <xs:attribute name="labelX" type="xs:integer">
