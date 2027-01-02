@@ -534,8 +534,8 @@
   box-shadow: none;
 }
 
-/* a folder has no frame, so that it does not look like an image */
-.ajs-image-library [data-folder-id] .ajs-image-library-choose {
+/* a folder has a frame only with the mouse over it */
+.ajs-image-library [data-folder-id] .ajs-image-library-choose:not(:hover) {
   border-color: transparent;
 }
 
