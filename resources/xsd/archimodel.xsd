@@ -61,7 +61,7 @@
 
     <xs:complexType name="SpecializationType">
         <xs:annotation>
-            <xs:documentation>type: the type of its elements or relationships, as their xsi:type, e.g. "ApplicationComponent". imageRef: the image of the model that its elements show in place of their icon.</xs:documentation>
+            <xs:documentation>type: the type of its elements or relationships, as their xsi:type, e.g. "ApplicationComponent". imageRef: the image of the model that its elements show in place of their icon. parentRef: another specialization of this type, whose properties and image it has too: properties only holds the ones that it adds or changes. A value locked in the parent cannot be changed.</xs:documentation>
         </xs:annotation>
         <xs:sequence>
             <xs:element name="properties" type="PropertiesType" minOccurs="0"/>
@@ -69,6 +69,7 @@
         <xs:attribute name="identifier" type="xs:ID" use="required"/>
         <xs:attribute name="name" type="xs:string" use="required"/>
         <xs:attribute name="type" type="xs:NCName" use="required"/>
+        <xs:attribute name="parentRef" type="xs:IDREF"/>
         <xs:attribute name="imageRef" type="xs:IDREF"/>
     </xs:complexType>
 

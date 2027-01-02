@@ -240,19 +240,20 @@
 
 /* MODEL */
 
-.ajs-panel .ajs-model-filter {
+:is(.ajs-panel, .ajs-specializations-manager) .ajs-model-filter {
   padding: 0;
   border-bottom: 1px solid var(--ajs-field-line);
 }
 
-.ajs-panel .ajs-model-filter:focus-within {
+:is(.ajs-panel, .ajs-specializations-manager) .ajs-model-filter:focus-within {
   border-bottom-color: var(--bio-primary);
 }
 
-.ajs-panel .ajs-model-filter .bio-properties-panel-input:not([type="checkbox"]) {
+:is(.ajs-panel, .ajs-specializations-manager) .ajs-model-filter .bio-properties-panel-input.bio-properties-panel-input:not([type="checkbox"]) {
   height: 32px;
   padding: 0 4px 0 6px;
   appearance: none;
+  border-bottom: none;
 }
 
 .ajs-tabs {

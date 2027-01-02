@@ -667,7 +667,7 @@
   display: flex;
   flex: none;
   flex-direction: column;
-  width: 250px;
+  width: 280px;
   padding: 8px;
   border-right: 1px solid var(--ajs-panel-border);
 }
@@ -679,6 +679,39 @@
   padding: 0;
   overflow: hidden auto;
   list-style: none;
+}
+
+.ajs-specializations-list .ajs-model-filter {
+  margin-bottom: 8px;
+}
+
+.ajs-specializations-list > p {
+  flex: 1000;
+  margin: 0 6px;
+  color: var(--description-color);
+}
+
+/* as the arrows of the Explorer; no column for them in a list without children */
+.ajs-specializations-arrow {
+  display: none;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 30px;
+  margin-right: -6px;
+  padding: 0;
+  border: none;
+  background: none;
+  fill: var(--arrow-fill-color);
+}
+
+.ajs-specializations-tree .ajs-specializations-arrow {
+  display: flex;
+}
+
+button.ajs-specializations-arrow:enabled {
+  cursor: pointer;
 }
 
 .ajs-specializations-list li {
@@ -777,6 +810,11 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* from a parent */
+.ajs-specialization-properties .ajs-inherited {
+  color: var(--bio-text-subtle);
 }
 
 .ajs-specialization-lock[aria-pressed="true"] {
