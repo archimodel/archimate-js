@@ -245,6 +245,51 @@ describe('specializations', () => {
     expect(diagram.get('elementRegistry').getGraphics(connection)).toBeTruthy();
   });
 
+  it('stay on a connexion whose label is hidden, each with its own eye', async () => {
+    const { specializations, modeling, connection, relationship, text, commandStack, save } = await open();
+    const label = () => getNameLabel(connection),
+          material = specializations.add(relationship.type, 'Material');
+
+    modeling.updateName(connection, 'parts');
+    specializations.assign(relationship, material);
+
+    const before = await save(),
+          { height } = label();
+
+    modeling.setLabelVisible(connection, false);
+    expect(text(label())).toEqual([ '«Material»' ]);
+    expect(label().hidden).toBe(false);
+    expect(label().height).toBeLessThan(height);
+
+    // read again
+    const again = await open(await save());
+    expect(again.text(getNameLabel(again.connection))).toEqual([ '«Material»' ]);
+    expect(getNameLabel(again.connection).hidden).toBe(false);
+
+    specializations.setVisible(connection, false);
+    expect(label().hidden).toBe(true);
+
+    modeling.setLabelVisible(connection, true);
+    expect(text(label())).toEqual([ 'parts' ]);
+    expect(label().hidden).toBe(false);
+
+    commandStack.undo();
+    expect(label().hidden).toBe(true);
+    commandStack.undo();
+    expect(label().hidden).toBe(false);
+    expect(text(label())).toEqual([ '«Material»' ]);
+    commandStack.undo();
+    expect(text(label())).toEqual([ '«Material»', 'parts' ]);
+    expect(await save()).toBe(before);
+
+    // without its specialization, nothing is left to show
+    modeling.setLabelVisible(connection, false);
+    specializations.assign(relationship, null);
+    expect(label().hidden).toBe(true);
+    commandStack.undo();
+    expect(label().hidden).toBe(false);
+  });
+
   it('give their image, unless the node has its own', async () => {
     const { specializations, modeling, actor, concept, commandStack, save } = await open();
     const person = specializations.add(concept.type, 'Person'),
@@ -525,7 +570,7 @@ describe('specializations in the panels', () => {
   it('are given in General, with an eye to show their name', async () => {
     const { actor, concept, specializations } = await select(),
           person = specializations.add(concept.type, 'Person'),
-          eye = () => entry().querySelector('.ajs-specialization-eye');
+          eye = () => entry().querySelector('.ajs-eye');
 
     expect(eye().disabled).toBe(true);
 
@@ -535,8 +580,9 @@ describe('specializations in the panels', () => {
     await expect.poll(() => getConceptSpecializations(concept)).toEqual([ person ]);
     await expect.poll(() => eye().disabled).toBe(false);
 
+    expect(eye().title).toBe('Hide the specialization on the view');
     await userEvent.click(eye());
-    await expect.poll(() => eye().getAttribute('aria-pressed')).toBe('false');
+    await expect.poll(() => eye().title).toBe('Show the specialization on the view');
     expect(actor.businessObject.showSpecialization).toBe(false);
   });
 
@@ -672,6 +718,27 @@ describe('specializations in the panels', () => {
     await userEvent.click(row('First'));
     await expect.poll(() => manager().querySelector('input[aria-label="Name"]').value).toBe('First');
     expect(properties(other)).toEqual([]);
+  });
+
+  it('take the place of the type in the title of Details', async () => {
+    const { diagram, actor, concept, specializations } = await select(),
+          line = () => document.querySelector('.ajs-object-title .ajs-object-type'),
+          type = line().textContent,
+          person = specializations.add(concept.type, 'Person');
+
+    specializations.assign(concept, person);
+    await expect.poll(() => line().textContent).toBe('Person');
+    expect(document.querySelector('.ajs-object-title').querySelector('[title]')).toBeNull();
+
+    // with or without the name on the view
+    specializations.setVisible(actor, false);
+    specializations.rename(person, 'Human');
+    await expect.poll(() => line().textContent).toBe('Human');
+
+    specializations.assign(concept, null);
+    await expect.poll(() => line().textContent).toBe(type);
+    diagram.get('commandStack').undo();
+    await expect.poll(() => line().textContent).toBe('Human');
   });
 
   it('are read-only in a Viewer', async () => {
