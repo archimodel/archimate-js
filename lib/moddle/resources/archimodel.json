@@ -77,6 +77,87 @@
       ]
     },
     {
+      "name": "Specializations",
+      "properties": [
+        {
+          "name": "specialization",
+          "type": "Specialization",
+          "isMany": true,
+          "xml": {
+            "serialize": "property"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Specialization",
+      "properties": [
+        {
+          "name": "identifier",
+          "isAttr": true,
+          "type": "String",
+          "isId": true
+        },
+        {
+          "name": "name",
+          "isAttr": true,
+          "type": "String"
+        },
+        {
+          "name": "type",
+          "isAttr": true,
+          "type": "String"
+        },
+        {
+          "name": "imageRef",
+          "isAttr": true,
+          "type": "Image",
+          "isReference": true
+        },
+        {
+          "name": "properties",
+          "type": "Properties",
+          "xml": {
+            "serialize": "property"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Properties",
+      "properties": [
+        {
+          "name": "property",
+          "type": "Property",
+          "isMany": true,
+          "xml": {
+            "serialize": "property"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Property",
+      "properties": [
+        {
+          "name": "propertyDefinitionRef",
+          "isAttr": true,
+          "type": "archimate:PropertyDefinition",
+          "isReference": true
+        },
+        {
+          "name": "locked",
+          "isAttr": true,
+          "type": "Boolean"
+        },
+        {
+          "name": "value",
+          "isBody": true,
+          "type": "String"
+        }
+      ]
+    },
+    {
       "name": "ModelExtension",
       "extends": [
         "archimate:Model"
@@ -104,6 +185,21 @@
           "name": "format",
           "isAttr": true,
           "type": "String"
+        }
+      ]
+    },
+    {
+      "name": "ConceptExtension",
+      "extends": [
+        "archimate:Concept"
+      ],
+      "properties": [
+        {
+          "name": "specializationRefs",
+          "isAttr": true,
+          "type": "Specialization",
+          "isMany": true,
+          "isReference": true
         }
       ]
     },
@@ -143,6 +239,11 @@
           "name": "showLabel",
           "isAttr": true,
           "type": "Boolean"
+        },
+        {
+          "name": "showSpecialization",
+          "isAttr": true,
+          "type": "Boolean"
         }
       ]
     },
@@ -176,6 +277,11 @@
           "name": "strengthY",
           "isAttr": true,
           "type": "Integer"
+        },
+        {
+          "name": "showSpecialization",
+          "isAttr": true,
+          "type": "Boolean"
         }
       ]
     }

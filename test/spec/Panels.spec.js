@@ -1034,7 +1034,12 @@ describe('Details panel', () => {
     it('gives several values to a property', async () => {
       const panels = await openActor([ { name: 'Budget', type: 'currency' } ]);
       const actor = conceptOf(panels, 'view-1-actor');
-      const plus = () => click(item(panels, 'Budget').querySelector('button.ajs-property-add'));
+      const plus = async () => {
+
+        // shows the button
+        await userEvent.hover(item(panels, 'Budget'));
+        await click(item(panels, 'Budget').querySelector('button.ajs-property-add'));
+      };
       const bins = () => [ ...item(panels, 'Budget').querySelectorAll('.ajs-property-row .bio-properties-panel-remove-entry') ];
 
       await add(panels);
