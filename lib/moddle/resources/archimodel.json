@@ -7,6 +7,76 @@
   },
   "types": [
     {
+      "name": "Images",
+      "properties": [
+        {
+          "name": "folder",
+          "type": "ImageFolder",
+          "isMany": true,
+          "xml": {
+            "serialize": "property"
+          }
+        },
+        {
+          "name": "image",
+          "type": "Image",
+          "isMany": true,
+          "xml": {
+            "serialize": "property"
+          }
+        }
+      ]
+    },
+    {
+      "name": "ImageFolder",
+      "properties": [
+        {
+          "name": "identifier",
+          "isAttr": true,
+          "type": "String",
+          "isId": true
+        },
+        {
+          "name": "name",
+          "isAttr": true,
+          "type": "String"
+        },
+        {
+          "name": "folderRef",
+          "isAttr": true,
+          "type": "ImageFolder",
+          "isReference": true
+        }
+      ]
+    },
+    {
+      "name": "Image",
+      "properties": [
+        {
+          "name": "identifier",
+          "isAttr": true,
+          "type": "String",
+          "isId": true
+        },
+        {
+          "name": "name",
+          "isAttr": true,
+          "type": "String"
+        },
+        {
+          "name": "folderRef",
+          "isAttr": true,
+          "type": "ImageFolder",
+          "isReference": true
+        },
+        {
+          "name": "content",
+          "isBody": true,
+          "type": "String"
+        }
+      ]
+    },
+    {
       "name": "ModelExtension",
       "extends": [
         "archimate:Model"
@@ -52,6 +122,12 @@
           "name": "figure",
           "isAttr": true,
           "type": "String"
+        },
+        {
+          "name": "imageRef",
+          "isAttr": true,
+          "type": "Image",
+          "isReference": true
         },
         {
           "name": "labelX",

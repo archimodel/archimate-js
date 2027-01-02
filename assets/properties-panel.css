@@ -293,6 +293,269 @@
   height: auto;
 }
 
+.ajs-figure-image {
+  display: flex;
+  gap: 4px;
+  padding: 0 6px 8px;
+}
+
+.ajs-figure-image-choose {
+  flex: 1;
+  min-width: 0;
+  height: 28px;
+  padding: 0 8px;
+  overflow: hidden;
+  border: 1px solid var(--input-border-color);
+  border-radius: var(--input-border-radius);
+  background: #fff;
+  color: inherit;
+  font: inherit;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.ajs-figure-image-choose:hover:not(:disabled) {
+  border-color: var(--bio-primary);
+}
+
+.ajs-figure-image-choose:disabled {
+  cursor: default;
+}
+
+/* IMAGE LIBRARY */
+
+/* only the list of the images scrolls */
+.bio-properties-panel-popup.ajs-image-library .bio-properties-panel-popup__body {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.ajs-image-library .ajs-image-library-content {
+  --font-family: Quicksand, sans-serif;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  padding: 0 12px 12px;
+  outline: none;
+  background: none;
+}
+
+.ajs-image-library-bar {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 8px 0;
+}
+
+.ajs-image-library-bar .bio-properties-panel-input {
+  flex: 1;
+  min-width: 0;
+  height: 28px;
+}
+
+.ajs-image-library-button {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--input-border-color);
+  border-radius: var(--input-border-radius);
+  background: #fff;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.ajs-image-library-button:hover {
+  border-color: var(--bio-primary);
+}
+
+.ajs-image-library-button:focus-visible {
+  outline: 2px solid var(--focus-outline-color);
+}
+
+/* always at the bottom, also under an empty list */
+.ajs-image-library-actions {
+  display: flex;
+  flex: none;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 12px;
+}
+
+.ajs-image-library-create-folder {
+  margin-right: auto;
+}
+
+/* the folders that lead to the open one */
+.ajs-image-library-path {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  padding-bottom: 6px;
+}
+
+.ajs-image-library-path button {
+  max-width: 160px;
+  padding: 3px 2px;
+  overflow: hidden;
+  border: none;
+  border-radius: var(--input-border-radius);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.ajs-image-library-path button:not(:first-child)::before {
+  margin-right: 4px;
+  color: var(--bio-text-subtle);
+  content: '/';
+}
+
+.ajs-image-library-path button:hover {
+  color: var(--bio-primary);
+}
+
+.ajs-image-library-path button[aria-current] {
+  color: inherit;
+  font-weight: 600;
+  cursor: default;
+}
+
+/* where the dragged image can go */
+.ajs-image-library [data-drop] {
+  outline: 1px dashed var(--bio-primary);
+  outline-offset: -1px;
+}
+
+.ajs-image-library [data-drop]:hover {
+  background: var(--bio-primary-surface);
+}
+
+.ajs-image-library-apply {
+  border-color: var(--bio-primary);
+  background: var(--bio-primary);
+  color: #fff;
+}
+
+.ajs-image-library-errors {
+  margin: 0 0 8px;
+  color: var(--text-error-color);
+}
+
+.ajs-image-library-grid {
+  display: grid;
+  flex: 1;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 12px;
+  align-content: start;
+  min-height: 0;
+  margin: 0;
+  padding: 3px;
+  overflow: hidden auto;
+  list-style: none;
+}
+
+.ajs-image-library-choose {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 100%;
+  height: 90px;
+
+  /* the image is not under the number and the bin */
+  padding: 8px 28px;
+  border: 1px solid var(--input-border-color);
+  border-radius: var(--input-border-radius);
+  background: #fff;
+  cursor: pointer;
+}
+
+.ajs-image-library-choose:hover {
+  border-color: var(--bio-primary);
+}
+
+.ajs-image-library-choose[aria-pressed="true"] {
+  border-color: var(--bio-primary);
+  background: var(--bio-primary-surface);
+  box-shadow: inset 0 0 0 1px var(--bio-primary);
+}
+
+.ajs-image-library-choose:focus-visible {
+  outline: 2px solid var(--focus-outline-color);
+}
+
+.ajs-image-library-choose img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.ajs-image-library-choose svg {
+  flex: none;
+  width: 88px;
+  height: 88px;
+  pointer-events: none;
+}
+
+/* the icon is drawn in 18 x 18: a line of about 1 px at this size */
+.ajs-image-library-choose svg path {
+  stroke-width: 0.22;
+}
+
+.ajs-image-library-grid li {
+  position: relative;
+  min-width: 0;
+}
+
+.ajs-image-library .ajs-image-library-name {
+  width: 100%;
+  height: 26px;
+  margin-top: 4px;
+  border-color: transparent;
+  background: none;
+  text-align: center;
+  text-overflow: ellipsis;
+}
+
+/* while it is typed */
+.ajs-image-library .ajs-image-library-name:focus {
+  border-color: transparent;
+  outline: none;
+  background: var(--bio-primary-surface);
+  box-shadow: none;
+}
+
+/* a folder has a frame only with the mouse over it */
+.ajs-image-library [data-folder-id] .ajs-image-library-choose:not(:hover) {
+  border-color: transparent;
+}
+
+/* in the corners of the image */
+.ajs-image-library .bio-properties-panel-list-badge {
+  position: absolute;
+  top: 5px;
+  left: 5px;
+  margin: 0;
+}
+
+.ajs-image-library .bio-properties-panel-remove-entry {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  margin: 0;
+  visibility: visible;
+  cursor: pointer;
+}
+
 /* COLORS */
 
 .ajs-color {
