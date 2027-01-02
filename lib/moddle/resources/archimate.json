@@ -45,6 +45,13 @@
           }
         },
         {
+          "name": "am:specializations",
+          "type": "am:Specializations",
+          "xml": {
+            "serialize": "property"
+          }
+        },
+        {
           "name": "properties",
           "type": "archimate:Properties",
           "xml": {

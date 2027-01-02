@@ -2,7 +2,7 @@
 <!--
   ArchiModel extensions of the ArchiMate Model Exchange File Format.
   The exchange format allows attributes from other namespaces on the model, property
-  definitions, view nodes and connections (xs:anyAttribute namespace="##other"
+  definitions, elements, relationships, view nodes and connections (xs:anyAttribute namespace="##other"
   processContents="strict"), and elements from other namespaces in the model, after its
   documentation (xs:any), so each of them must be declared here.
 -->
@@ -46,6 +46,61 @@
             </xs:extension>
         </xs:simpleContent>
     </xs:complexType>
+
+    <xs:element name="specializations" type="SpecializationsType">
+        <xs:annotation>
+            <xs:documentation>In the model, after its documentation: the specializations of its elements and relationships.</xs:documentation>
+        </xs:annotation>
+    </xs:element>
+
+    <xs:complexType name="SpecializationsType">
+        <xs:sequence>
+            <xs:element name="specialization" type="SpecializationType" minOccurs="1" maxOccurs="unbounded"/>
+        </xs:sequence>
+    </xs:complexType>
+
+    <xs:complexType name="SpecializationType">
+        <xs:annotation>
+            <xs:documentation>type: the type of its elements or relationships, as their xsi:type, e.g. "ApplicationComponent". imageRef: the image of the model that its elements show in place of their icon.</xs:documentation>
+        </xs:annotation>
+        <xs:sequence>
+            <xs:element name="properties" type="PropertiesType" minOccurs="0"/>
+        </xs:sequence>
+        <xs:attribute name="identifier" type="xs:ID" use="required"/>
+        <xs:attribute name="name" type="xs:string" use="required"/>
+        <xs:attribute name="type" type="xs:NCName" use="required"/>
+        <xs:attribute name="imageRef" type="xs:IDREF"/>
+    </xs:complexType>
+
+    <xs:complexType name="PropertiesType">
+        <xs:sequence>
+            <xs:element name="property" type="PropertyType" minOccurs="1" maxOccurs="unbounded"/>
+        </xs:sequence>
+    </xs:complexType>
+
+    <xs:complexType name="PropertyType">
+        <xs:annotation>
+            <xs:documentation>The value of a property of a specialization. locked: true when its elements and relationships all have this value; else it is the one they start with.</xs:documentation>
+        </xs:annotation>
+        <xs:simpleContent>
+            <xs:extension base="xs:string">
+                <xs:attribute name="propertyDefinitionRef" type="xs:IDREF" use="required"/>
+                <xs:attribute name="locked" type="xs:boolean"/>
+            </xs:extension>
+        </xs:simpleContent>
+    </xs:complexType>
+
+    <xs:attribute name="specializationRefs" type="xs:IDREFS">
+        <xs:annotation>
+            <xs:documentation>On an element or a relationship: its specializations. Its properties hold their values too, for the tools that do not know this attribute.</xs:documentation>
+        </xs:annotation>
+    </xs:attribute>
+
+    <xs:attribute name="showSpecialization" type="xs:boolean">
+        <xs:annotation>
+            <xs:documentation>Whether a node or a connection shows the name of the specialization of its element or relationship: true when absent.</xs:documentation>
+        </xs:annotation>
+    </xs:attribute>
 
     <xs:attribute name="unusedConcepts">
         <xs:annotation>

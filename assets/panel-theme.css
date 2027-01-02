@@ -148,8 +148,8 @@
   color: var(--bio-primary);
 }
 
-:is(.ajs-panel, .ajs-properties-manager) .bio-properties-panel-input:not([type="checkbox"]),
-:is(.ajs-panel, .ajs-properties-manager) .bio-properties-panel-input:not([type="checkbox"]):focus {
+:is(.ajs-panel, .ajs-properties-manager, .ajs-specializations-manager) .bio-properties-panel-input:not([type="checkbox"]),
+:is(.ajs-panel, .ajs-properties-manager, .ajs-specializations-manager) .bio-properties-panel-input:not([type="checkbox"]):focus {
   --input-height: 26px;
 
   padding: 1px 4px 3px 6px;
@@ -394,14 +394,14 @@
   padding-left: 0;
 }
 
-.ajs-properties-manager .bio-properties-panel-input.bio-properties-panel-input:not([type="checkbox"]) {
+:is(.ajs-properties-manager, .ajs-specializations-manager) .bio-properties-panel-input.bio-properties-panel-input:not([type="checkbox"]) {
   border-bottom: 1px solid var(--ajs-field-line);
 }
 
-.ajs-properties-manager .bio-properties-panel-input.bio-properties-panel-input:not([type="checkbox"]):focus {
+:is(.ajs-properties-manager, .ajs-specializations-manager) .bio-properties-panel-input.bio-properties-panel-input:not([type="checkbox"]):focus {
   border-bottom-color: var(--bio-primary);
 }
 
-.ajs-properties-manager .has-error .bio-properties-panel-input.bio-properties-panel-input:not([type="checkbox"]) {
+:is(.ajs-properties-manager, .ajs-specializations-manager) .has-error .bio-properties-panel-input.bio-properties-panel-input:not([type="checkbox"]) {
   border-bottom-color: var(--bio-danger);
 }
